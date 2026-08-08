@@ -1,6 +1,6 @@
 ---
 name: "dropanalytics"
-description: "Contexto del proyecto DropAnalytics CO: SaaS de inteligencia de mercado para dropshippers en Colombia. Detecta productos ganadores midiendo velocidad de adopcion entre tiendas, no rankings de mas vendidos. Usalo cuando se trabaje en diseno, codigo, arquitectura o producto de DropAnalytics - schema Firestore, fuentes de datos, scrapers, freemium, decisiones de arquitectura (DA/DT/BUG)."
+description: "Contexto del proyecto DropAnalytics CO: SaaS de inteligencia de mercado para dropshippers en Colombia. Detecta productos ganadores midiendo velocidad de adopcion entre tiendas, no rankings de mas vendidos. Usalo cuando se trabaje en diseno, codigo, arquitectura o producto de DropAnalytics - schema Firestore, fuentes de datos, ingesta, freemium, decisiones de arquitectura (DA/DT/BUG)."
 ---
 
 # DropAnalytics CO - Contexto del proyecto
@@ -34,7 +34,7 @@ tiendas -> publicaciones (con fecha) -> producto maestro -> senales derivadas
 Los rankings son una salida calculada, no la tabla principal. La union entre plataformas se hace por hash perceptual de imagen (ver DA-7).
 
 ## Stack tecnico
-HTML/CSS/JS vanilla - sin frameworks, sin npm, sin build step. Firestore + Firebase Auth (Google), SDK compat por CDN. GitHub Pages. PWA con Service Worker. Scrapers en Python sobre GitHub Actions (cron). Pagos con Wompi. Imagenes procesadas con imagehash (pHash/dHash).
+HTML/CSS/JS vanilla - sin frameworks, sin npm, sin build step. Firestore + Firebase Auth (Google), SDK compat por CDN. GitHub Pages. PWA con Service Worker. Ingesta en Python sobre GitHub Actions (cron), carpeta `ingesta/`. Pagos con Wompi. Imagenes procesadas con imagehash (pHash/dHash).
 
 Firestore, NO Realtime Database (ver DA-1). Organiza2 usa RTDB; el patron de acceso aqui es distinto y no se debe copiar por inercia.
 
@@ -42,8 +42,6 @@ Firestore, NO Realtime Database (ver DA-1). Organiza2 usa RTDB; el patron de acc
 La documentacion es fotografia estatica. El arbitro real es el codigo en GitHub. Antes de editar o afirmar el estado de cualquier archivo, traer la version viva desde `raw.githubusercontent.com/dropanalyticsco/dropanalytics/main/[path]` (usar `?cb=$(date +%s)` para evitar cache de CDN). Ante cualquier "ya quedo hecho", verificar contra el codigo, no contra el resumen.
 
 Repo local: `C:\Projects\dropanalyticsco\dropanalytics`
-
-Nota: mientras no exista el remoto en GitHub, la Regla de Oro se aplica contra el archivo local, no contra el resumen de la sesion.
 
 ## Regla de Oro de datos (especifica de este proyecto)
 Toda fuente de datos se clasifica explicitamente antes de usarse:
