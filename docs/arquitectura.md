@@ -1,0 +1,202 @@
+# DropAnalytics CO - Arquitectura
+
+Documento vivo. Las decisiones se numeran DA-### y no se borran: si una decision se revierte, se marca REVERTIDA con la DA que la reemplaza.
+
+Estado de implementacion: **ninguna DA implementada.** El repo no existe todavia. Todo lo de abajo es decision de diseno pre-codigo.
+
+---
+
+## Fuentes de datos y su clasificacion
+
+Toda fuente debe estar en esta tabla antes de usarse. Ver "Regla de Oro de datos" en el SKILL.
+
+| Fuente | Clasificacion | Estado | Notas |
+|---|---|---|---|
+| Mercado Libre API | oficial | por validar | Requiere registrar app y token OAuth. `sold_quantity` viene en rangos referenciales, no exacto |
+| Shopify `products.json` | publica | por validar | Endpoint del storefront. Algunas tiendas lo bloquean. Trae `created_at` / `published_at` |
+| AliExpress afiliados | oficial | por validar | Para trazar precio de origen |
+| Meta Ad Library API | oficial pero INUTIL para CO | descartada | Solo anuncios politicos globalmente + todos los tipos en UE/UK. Colombia devuelve vacio |
+| TikTok Commercial Content Library | oficial pero INUTIL para CO | descartada | Solo EEE, Suiza y Reino Unido |
+| Biblioteca web de Meta | scraping | sin decidir | Si muestra anuncios comerciales de Colombia, pero por via no oficial |
+| TikTok Creative Center | scraping | sin decidir | Web publica, no limitada a Europa |
+| Dropi | scraping | fuera del MVP | Se reincorpora via extension de navegador cuando haya usuarios |
+| Mastershop | scraping | fase 2 | |
+| Temu / Shein | scraping | solo referencia manual | Anti-bot agresivo. Sirven como techo de precio al consumidor, no como costo de origen |
+
+---
+
+## DA-1 - Firestore, no Realtime Database
+
+**Decision:** la base de datos es Cloud Firestore.
+
+**Razon:** el patron de acceso es analitico, no de sincronizacion en vivo. Se necesitan filtros compuestos (plataforma + categoria), rangos con ordenamiento por otro campo, paginacion con cursores y lectura parcial de documentos. RTDB permite un solo `orderByChild`, no combina filtro y orden sobre campos distintos, y al leer un nodo descarga todo el subarbol.
+
+Ademas las reglas de RTDB cascadean hacia abajo: conceder lectura en un nodo la concede sobre todo lo que cuelga debajo, lo que hace inviable el freemium por niveles.
+
+**Contraargumento aceptado:** Firestore cobra por documento leido. Se mitiga con DA-4.
+
+**Lo que NO cambia:** Firebase Auth, Hosting y el resto de la plataforma siguen igual. Firestore es parte de Firebase.
+
+---
+
+## DA-2 - El historico se comprime, nunca se borra
+
+**Decision:** los datos historicos se conservan indefinidamente, bajando resolucion con la antiguedad.
+
+| Antiguedad | Granularidad |
+|---|---|
+| 0-90 dias | diaria |
+| 90 dias - 1 ano | semanal |
+| mas de 1 ano | mensual |
+
+**Razon:** tres, en orden de peso.
+
+1. Sin historico no hay alertas de saturacion. "Saturado" es una curva (subio, se aplano, cae). Con 30 dias no se distingue saturacion de una mala semana. Minimo 90 dias para senal confiable.
+2. La estacionalidad colombiana es el dato mas valioso y no se puede scrapear retroactivamente. Que se vendio en Amor y Amistad del ano pasado solo existe si se guardo.
+3. Es el unico foso defensible. La UI se copia en un mes; un archivo de dos anos de datos colombianos no.
+
+Ademas: si el plan Pro promete historial ilimitado y se borra a los 90 dias, no hay plan Pro.
+
+---
+
+## DA-3 - Historial en documentos mensuales
+
+**Decision:** un documento por producto por mes (`historial/{productoId}_{YYYYMM}`) con un mapa de dias adentro. No un documento por dia.
+
+**Razon:** 12 documentos al ano por producto en vez de 365. Una grafica de 90 dias cuesta 4 lecturas en vez de 90.
+
+---
+
+## DA-4 - Rankings denormalizados
+
+**Decision:** el ranking diario se guarda como un unico documento por plataforma por dia, con el arreglo de productos adentro (`rankings/{YYYYMMDD}_{plataforma}`).
+
+**Razon:** el dashboard es la pantalla mas visitada. Con documentos individuales cuesta 25 lecturas por carga (unas 2.000 cargas diarias dentro de la cuota gratis); denormalizado cuesta 1 (unas 50.000). Es la diferencia entre agotar la cuota con 200 usuarios activos o no agotarla en la fase de validacion.
+
+Los documentos individuales por producto se reservan para el buscador y el detalle, donde si se necesitan queries.
+
+---
+
+## DA-5 - El espia de anuncios via API oficial NO es viable en Colombia
+
+**Decision:** se invalida la feature tal como estaba descrita en el brief ("Meta Ads Library + TikTok Ads API, oficial, sin riesgo legal").
+
+**Razon:** la API de Meta Ad Library cubre anuncios politicos y de temas sociales a nivel global, y todos los tipos de anuncio solo en UE y Reino Unido por requisitos del DSA. Una consulta con `ad_reached_countries=['CO']` y `ad_type=ALL` devuelve vacio. La Commercial Content Library de TikTok cubre solo EEE, Suiza y Reino Unido. La Marketing API de TikTok sirve para gestionar campanas propias, no para observar las de terceros.
+
+La biblioteca web de Meta si muestra anuncios comerciales colombianos, pero acceder programaticamente es scraping.
+
+**Estado:** PENDIENTE decidir entre (a) sacar del MVP y marcar "proximamente", (b) hacerlo por scraping asumiendo el riesgo, (c) reemplazar por una senal derivada de datos propios.
+
+---
+
+## DA-6 - Fuentes legitimas primero, cero scraping de Dropi en el MVP
+
+**Decision:** el MVP se construye sobre Mercado Libre API + Shopify `products.json` + AliExpress afiliados. Dropi no se scrapea.
+
+**Razon:** tres fuentes sin riesgo de ToS ya dan producto vendible. Dropi se reincorpora despues via extension de navegador, donde el usuario accede a sus propios datos y consiente compartirlos - mucho mas defendible que scraping directo.
+
+**Riesgo de negocio anotado:** revelar que el proveedor de Dropi cobra 5x el precio de AliExpress es lo que el usuario quiere y lo que Dropi no quiere. No depender de una sola fuente.
+
+---
+
+## DA-7 - Identidad de producto por hash perceptual de imagen
+
+**Decision:** la union de un mismo producto entre plataformas y en el tiempo se hace por hash perceptual (pHash/dHash) de la imagen, con un campo `producto_maestro_id` que agrupa duplicados.
+
+**Razon:** el match por texto no funciona (nombres genericos, espanol vs traduccion automatica). Los proveedores chinos y los dropshippers reutilizan literalmente las mismas fotos, lo que convierte la imagen en la llave mas confiable. Es barato: `imagehash` en Python, sin GPU, comparacion por distancia de Hamming (umbral inicial <= 10).
+
+**Limitacion conocida:** falla si recortan la foto o le ponen marca de agua.
+
+**Estructura:** el ID nativo de la plataforma se guarda como campo, no como clave primaria. La clave primaria es propia.
+
+---
+
+## DA-8 - Deteccion de tiendas conectadas a Dropi
+
+**Decision:** se detecta si una tienda usa Dropi, por senales publicas, en este orden de fiabilidad.
+
+1. **Scripts del checkout de un paso de Dropify** en el HTML de la pagina de producto. Practicamente confirmacion
+2. **Patron de SKU** en `products.json` - Dropify arrastra el ID interno de Dropi. Es el fingerprint mas barato de evaluar a escala
+3. **Campo `vendor`** - suele quedar con el nombre del proveedor de Dropi
+4. **Titulos y descripciones por defecto** - la mayoria no los edita
+5. **Hash perceptual del catalogo** - respaldo universal, funciona sin importar como conectaron la tienda
+
+WooCommerce es mas facil todavia: el plugin Dropify deja rutas publicas tipo `/wp-content/plugins/wc-dropi-integration/`.
+
+**Sesgo de muestra anotado:** Dropi tiene mas de 63.000 dropshippers en LATAM y no exige tienda (se puede vender por WhatsApp con ordenes manuales). Las tiendas con Shopify conectado son una fraccion, probablemente la mas profesional. Presentar la muestra como "tiendas serias", nunca como "el mercado".
+
+---
+
+## DA-9 - La senal central es la velocidad de adopcion, no el top de ventas
+
+**Decision:** el ranking principal del producto ordena por derivada (tiendas nuevas que publicaron el producto por unidad de tiempo), no por volumen absoluto.
+
+**Razon:** un producto que ya es #1 en ventas esta saturado. Los rankings de mas vendidos ordenan por saturacion, no por oportunidad. La ventana util es entre 5 y 15 tiendas y subiendo.
+
+Se calcula desde `created_at` / `published_at` de `products.json` cruzado entre la red de tiendas colombianas rastreadas. No requiere estimar ventas ni tocar Dropi.
+
+**Senales de apoyo:**
+- tendencia de precio a la baja entre tiendas = guerra de precios iniciada, saturacion anticipada
+- longevidad del anuncio = prueba de que el producto convierte, no solo de que se publico
+- cruce con el mismo periodo del ano anterior = distingue tendencia real de estacionalidad
+
+---
+
+## DA-10 - El campo `plan` es escribible solo desde servidor
+
+**Decision:** `usuarios/{uid}.plan` se escribe unicamente desde el webhook de Wompi con Admin SDK. Las reglas de Firestore prohiben la escritura desde el cliente.
+
+Las reglas validan `request.query.limit` contra el plan y comparan `fecha_vencimiento` contra `request.time`.
+
+**Pendiente:** definir que pasa al vencer (degradacion automatica a free vs periodo de gracia).
+
+---
+
+## DA-11 - Toda clave de fecha se calcula en America/Bogota
+
+**Decision:** el "dia" del producto es el dia colombiano. El cron de GitHub Actions corre a las 11:00 UTC (6am Colombia) y la clave `YYYYMMDD` se calcula convirtiendo a America/Bogota.
+
+**Razon:** hay tres relojes en juego - GitHub Actions en UTC, los usuarios en UTC-5, y la cuota de Firestore que se reinicia a medianoche del Pacifico. Sin esto aparecen dias duplicados o faltantes en los cambios de fecha.
+
+---
+
+## DA-12 - La calculadora de importacion usa base CIF y subpartida
+
+**Decision:** el calculo es `(CIF x (1 + arancel)) x (1 + IVA)`, con `arancel` tomado de un campo `subpartida` por categoria. No es una constante.
+
+**Razon:** el brief tenia la formula mal en dos puntos. El arancel se calcula sobre CIF (costo + seguro + flete), no sobre FOB, y el IVA se calcula sobre CIF + arancel. Ademas el arancel va de 0% a 35% segun subpartida NANDINA.
+
+Hay umbrales que cambian el resultado radicalmente: exclusion de IVA para trafico postal y envios urgentes que no excedan USD 50, y umbral de USD 200 FOB para trafico postal o entrega rapida. El calculo debe distinguir "courier bajo USD 50" de "importacion formal".
+
+**Verificar antes de implementar:** las cifras de umbrales cambian por decreto. Confirmar contra la DIAN en el momento de codificar.
+
+---
+
+## DA-13 - Tope de rastreo: top 200 por plataforma por dia
+
+**Decision:** solo entra al sistema lo que aparece en el top 200 diario de cada plataforma. Un producto que no aparece en rankings por 60 dias se marca `activo: false` y se deja de actualizar, pero conserva su curva historica.
+
+**Razon:** con la rotacion tipica esto da 3.000-5.000 productos unicos el primer ano, no 50.000. Rastrear el catalogo completo de Dropi (160.000+) no aporta senal y revienta las cuotas.
+
+---
+
+## DA-14 - El freemium se diferencia por tiempo, no solo por cantidad
+
+**Decision:** el plan Free ve la lista de productos en ventana con retraso; el plan Pro la ve el dia que se calcula.
+
+**Razon:** la ventana de oportunidad dura unas tres semanas. Adelantarse siete dias vale mas que ver 25 productos en vez de 5. Ademas evita la canibalizacion del free: con "top 5 diario" la mayoria de usuarios nunca necesitaria pagar.
+
+Los limites por cantidad se mantienen como capa secundaria.
+
+---
+
+## Decisiones abiertas
+
+| # | Decision | Bloquea |
+|---|---|---|
+| A1 | Fuente real de `ventas_estimadas` - dato reportado o inferido? | schema, promesa al usuario |
+| A2 | Destino final del espia de anuncios (DA-5) | roadmap |
+| A3 | Que pasa al vencer un plan: degradacion o gracia (DA-10) | reglas de seguridad |
+| A4 | Como se descubre la lista inicial de tiendas colombianas | todo el pipeline |
+| A5 | Umbral de distancia de Hamming para el match de imagenes (DA-7) | calidad del producto maestro |
+| A6 | Nombre definitivo y dominio | nada, se puede diferir |

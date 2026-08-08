@@ -1,0 +1,46 @@
+# DropAnalytics CO - Bitacora
+
+Historial de sesiones. La entrada mas reciente arriba.
+
+---
+
+## Sesion 1 - 8 de agosto de 2026
+
+**Tipo:** definicion. Cero codigo escrito.
+
+**Punto de partida:** brief del proyecto fechado el 5 de agosto, con stack, schema tentativo en Realtime Database, 10 funcionalidades y plan de 4 semanas.
+
+### Que se decidio
+DA-1 a DA-14. Ver `arquitectura.md`.
+
+Las tres de mayor impacto:
+
+1. **DA-9 cambio el producto.** Se paso de "rankings de mas vendidos" a "velocidad de adopcion entre tiendas". El brief original apuntaba a la senal equivocada
+2. **DA-6 cambio la estrategia de datos.** De scrapear Dropi a construir sobre Mercado Libre, `products.json` de Shopify y AliExpress
+3. **DA-1 cambio la base de datos.** De Realtime Database a Firestore
+
+### Que se invalido del brief
+- El espia de anuncios "oficial, sin riesgo legal" no existe para Colombia (DA-5). Era una de las 5 funcionalidades del MVP
+- El brief se contradecia solo: el stack decia Realtime Database pero la semana 2 y las decisiones pendientes decian Firestore
+- El freemium filtrado en cliente era un agujero de seguridad, no una decision de producto
+- La formula de la calculadora de importacion estaba mal (base FOB en vez de CIF, arancel como constante)
+- La recomendacion de "UI primero" se revirtio: valida lo que ya se sabe que funciona y difiere el riesgo real
+
+### Aprendizajes de la sesion
+
+- **Verificar la cobertura geografica de una API antes de disenar una feature encima.** Meta y TikTok "tienen API de anuncios" - ninguna de las dos sirve para Colombia. El brief clasifico la feature como riesgo legal "ninguno" cuando en realidad era inviable
+- **"Tiene API" no es lo mismo que "tiene la API que necesito".** La Marketing API de TikTok existe y esta documentada, pero sirve para gestionar campanas propias
+- **El exceso, no la escasez, es el problema del usuario.** Dropi tiene 160.000 productos. Una herramienta que agregue mas opciones no ayuda. De aqui salio la pregunta rectora
+- **Los rankings de mas vendidos ordenan por saturacion.** Es contraintuitivo y es el corazon del diferenciador
+- **La reutilizacion literal de fotos entre proveedores chinos y dropshippers convierte la imagen en la llave de union.** El texto no sirve para matching entre plataformas
+- **La familiaridad con un stack no es argumento arquitectonico.** RTDB es correcta para Organiza2 y equivocada aqui, por patrones de acceso distintos
+- **Borrar historico parecia obvio ("las modas son pasajeras") y es el peor error posible.** El valor no esta en el producto viejo sino en el patron que revela. Sin historico no hay alertas de saturacion, no hay estacionalidad y no hay foso
+
+### Estado al cierre
+- Documentacion creada: `SKILL.md`, `docs/arquitectura.md`, `docs/producto.md`, `docs/bitacora.md`
+- Repo: no creado
+- Schema Firestore: no escrito, bloqueado por Fase 0
+- 6 decisiones abiertas (A1-A6 en `arquitectura.md`)
+
+### Proxima sesion
+Fase 0: spikes de datos. Concretamente A1 (fuente de `ventas_estimadas`) y A4 (descubrimiento de tiendas), que son los que bloquean el schema.

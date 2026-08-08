@@ -1,0 +1,15 @@
+# Secretos - nunca al repo
+.env
+*.env
+serviceAccountKey.json
+*firebase-adminsdk*.json
+
+# Python
+__pycache__/
+*.pyc
+venv/
+.venv/
+
+# Sistema
+.DS_Store
+Thumbs.db
