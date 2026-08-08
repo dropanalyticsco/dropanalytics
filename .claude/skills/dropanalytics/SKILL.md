@@ -43,6 +43,8 @@ La documentacion es fotografia estatica. El arbitro real es el codigo en GitHub.
 
 Repo local: `C:\Projects\dropanalyticsco\dropanalytics`
 
+**Como se ejecuta:** con `curl` desde el contenedor contra `raw.githubusercontent.com`, no con fetch web. Siempre con `?cb=$(date +%s)` para descartar cache del CDN. Es solo lectura y solo funciona porque el repo es publico. `api.github.com` tiene limite sin autenticar; `raw` no. La red del contenedor esta en lista blanca: no alcanza APIs de terceros como Mercado Libre o Shopify - esas consultas se corren en la maquina local. Detalle completo en `REGLAS_IA.md` seccion 1.
+
 ## Regla de Oro de datos (especifica de este proyecto)
 Toda fuente de datos se clasifica explicitamente antes de usarse:
 - **oficial** - API documentada con registro (Mercado Libre, AliExpress afiliados)

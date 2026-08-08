@@ -16,6 +16,22 @@ Ante cualquier "ya quedo hecho", verificar contra el codigo, no contra el resume
 
 Repo local: `C:\Projects\dropanalyticsco\dropanalytics`
 
+### Como se ejecuta
+
+Con `curl` desde el contenedor Linux contra `raw.githubusercontent.com`, **no** con la herramienta de fetch web (esa solo abre URLs que ya aparecieron en la conversacion y rechaza las construidas).
+
+```
+curl -sS "https://raw.githubusercontent.com/dropanalyticsco/dropanalytics/main/[path]?cb=$(date +%s)"
+```
+
+- El `?cb=` es obligatorio: el CDN cachea unos minutos y puede devolver una version vieja. Ya paso una vez - un `SKILL.md` corregido y subido seguia apareciendo sin corregir
+- Es **solo lectura**. No hay credenciales ni sesion: no puedo hacer commit ni push. El flujo es que yo entrego archivos y comandos, tu subes, y despues verifico
+- Solo funciona porque el repo es **publico**. Si pasara a privado, la Regla de Oro deja de ser aplicable asi y habria que pegar los archivos
+- `api.github.com` tiene limite de peticiones sin autenticar; `raw` no lo tiene. Para listar commits o ramas se agota rapido - preferir `raw`
+- La red del contenedor esta en lista blanca: alcanza `raw.githubusercontent.com`, `github.com`, `api.github.com`, npm y PyPI. Dominios fuera de esa lista (APIs de terceros, Mercado Libre, Shopify) NO se alcanzan desde aqui - esas consultas hay que correrlas en la maquina local
+
+**Antes de afirmar que algo no se puede hacer, verificar la herramienta, no razonar desde el resumen.** La Regla de Oro aplica tambien a las propias capacidades.
+
 ## 2. Regla de Oro de datos
 
 Ninguna fuente de datos entra al producto sin estar clasificada en la tabla de `docs/arquitectura.md` como:
