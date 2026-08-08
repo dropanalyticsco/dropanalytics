@@ -200,3 +200,24 @@ Los limites por cantidad se mantienen como capa secundaria.
 | A4 | Como se descubre la lista inicial de tiendas colombianas | todo el pipeline |
 | A5 | Umbral de distancia de Hamming para el match de imagenes (DA-7) | calidad del producto maestro |
 | A6 | Nombre definitivo y dominio | nada, se puede diferir |
+| A7 | Segmento objetivo: principiantes, expertos o ambos? | precio, producto, mensaje, foso |
+
+---
+
+## A7 - Segmento objetivo (abierta, alta prioridad)
+
+**Hipotesis de campo (sesion 1):** el producto es para quien recien empieza. Los dropshippers con experiencia ya tienen metodo propio - proveedores de confianza, grupos privados, olfato - y no sienten el problema con la misma intensidad.
+
+Evidencia: dos casos, el fundador y una conocida. Ambos principiantes, ambos con el mismo problema. Clasificacion: **hipotesis**, no confirmado. Muestra pequena y con sesgo - los dos son principiantes, asi que no pueden decir nada sobre si los expertos sienten o no el problema.
+
+**Lo que cambia si el segmento es el principiante:**
+
+- **Precio.** Un principiante todavia no factura: esta gastando, no ganando. El argumento de DT-1 para subir a $39.900 se invierte - puede que $9.900 sea el precio que importa y $24.900 ya sea caro
+- **Producto.** El experto quiere datos crudos y saca sus conclusiones. El principiante no sabe que mirar. Refuerza "vendemos una decision, no un dashboard", y sugiere que hace falta explicar POR QUE un producto esta en ventana, no solo listarlo
+- **Foso.** Aqui esta el riesgo real: si el usuario aprende, deja de necesitar el producto. El principiante de hoy es el experto con metodo propio de manana. Es rotacion estructural, no un problema de retencion que se arregle con features
+
+**Salidas posibles para la rotacion (sin resolver):**
+1. El mercado se renueva lo bastante rapido como para que la rotacion no importe
+2. El producto crece con el usuario y ofrece algo que el experto siga queriendo
+
+**Pregunta que vale mas que diez encuestas a principiantes:** por que los expertos tienen metodo propio? Si es porque encontraron una senal que funciona, esa senal es el producto. Entender que miran ellos es mas valioso que preguntarle a diez novatos que les gustaria tener.

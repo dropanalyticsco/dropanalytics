@@ -39,7 +39,13 @@ Dropdata.app. Cubre solo Dropi, cobra en USD (14,99-34,99/mes), no traza origen 
 | Starter | $9.900 COP | Lista con menos retraso, 30 dias de historial |
 | Pro | $24.900 COP | Lista el dia que se calcula, historial completo, alertas, calculadora avanzada |
 
-**DT-1 - Revisar el precio del plan Pro.** $24.900 COP contra los ~$62.000 de Dropdata comunica producto inferior y obliga a ~1.000 suscriptores Pro para llegar a $25M COP/mes, en un mercado que probablemente no tiene tantos dropshippers profesionales activos. Evaluar $39.900. El precio siempre se puede bajar; subirlo a clientes existentes casi nunca.
+**DT-1 - Precio del plan Pro: EN REVISION, sin recomendacion.** Bloqueado por A7.
+
+El razonamiento original decia: $24.900 COP contra los ~$62.000 de Dropdata comunica producto inferior, y obliga a ~1.000 suscriptores Pro para llegar a $25M COP/mes. Conclusion: evaluar $39.900.
+
+**Ese razonamiento asume un usuario que ya factura.** Si el segmento es el principiante (ver A7), se invierte: alguien que todavia no gana con el negocio compara contra cero, no contra Dropdata. Puede que $9.900 sea el precio que importa y $24.900 ya sea caro.
+
+No se toca el precio hasta resolver A7.
 
 **La diferenciacion principal entre planes es tiempo, no cantidad (DA-14).**
 
@@ -111,8 +117,9 @@ Sin Fase 0 cerrada no se disena el schema definitivo.
 
 ## Deuda tecnica y riesgos
 
-- **DT-1** - Revisar precio del plan Pro (ver arriba)
-- **DT-2** - Validacion con usuarios reales (ver arriba)
+- **DT-1** - Precio del plan Pro EN REVISION, bloqueado por A7 (ver arriba)
+- **DT-2** - Validacion con usuarios reales (ver arriba). Abierto pero NO bloqueante
+- **DT-6** - Rotacion estructural: si el segmento es el principiante (A7), el usuario deja de necesitar el producto cuando aprende. Sin resolver
 - **DT-3** - Sistema de diseno sin definir: paleta, tipografias, logo. Bloquea cualquier trabajo de UI
 - **DT-4** - Compresion del historico (DA-2) sin implementar. No urge, pero debe existir antes del primer ano de datos
 - **DT-5** - Riesgo de concentracion: si Shopify `products.json` se cierra masivamente, cae la senal principal. Necesita fuente alterna identificada

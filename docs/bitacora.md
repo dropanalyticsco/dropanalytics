@@ -53,6 +53,22 @@ Las tres de mayor impacto:
 - El `.gitignore` quedo bien: `git check-ignore -v .env` respondio por la linea 3 (`*.env`), no por la 2. El comodin matchea primero, el resultado es el mismo
 - Los warnings de LF/CRLF en Windows son ruido, no un problema
 
+### Evidencia de campo (primera, sesion 1)
+
+Dos casos, ambos principiantes: el fundador y una conocida. Los dos intentaron buscar productos ganadores y los dos lo describieron como un problema. Clasificacion: **hipotesis**, no confirmado.
+
+De ahi salio A7 (segmento objetivo). La hipotesis es que el producto es para quien recien empieza, porque los experimentados ya tienen metodo propio.
+
+**Sesgo reconocido:** los dos casos son principiantes, asi que no pueden decir nada sobre si los expertos sienten o no el problema. La muestra confirma que el dolor existe en ese segmento; no confirma que no exista en el otro.
+
+Pendiente de preguntar a ambos casos, para convertir la impresion en dato:
+- cuanto tiempo dedicaron a buscar producto antes de escoger uno
+- que miraban exactamente para decidir
+- cuantos productos probaron y cuantos funcionaron
+- que los hizo abandonar un producto
+
+**Consecuencia:** DT-2 (hablar con dropshippers) queda abierto pero NO bloqueante. El fundador no tiene acceso directo a mas dropshippers - lo cual es informacion de negocio en si misma: si no hay canal para preguntarles, tampoco lo hay para venderles. El spike A4 (descubrir tiendas colombianas) produce como subproducto la lista de contactos, asi que resuelve las dos cosas.
+
 ### Estado al cierre
 - Documentacion creada y publicada: `SKILL.md`, `README.md`, `REGLAS_IA.md`, `docs/arquitectura.md`, `docs/producto.md`, `docs/bitacora.md`
 - Schema Firestore: no escrito, bloqueado por Fase 0
