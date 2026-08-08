@@ -16,8 +16,6 @@ Ante cualquier "ya quedo hecho", verificar contra el codigo, no contra el resume
 
 Repo local: `C:\Projects\dropanalyticsco\dropanalytics`
 
-> Mientras no exista el remoto en GitHub, la verificacion se hace contra el archivo local. Nunca contra el resumen de la sesion.
-
 ## 2. Regla de Oro de datos
 
 Ninguna fuente de datos entra al producto sin estar clasificada en la tabla de `docs/arquitectura.md` como:
