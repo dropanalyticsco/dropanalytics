@@ -86,7 +86,7 @@ Estos documentos cambian cada sesion. Este Skill NO los duplica - solo indica qu
 - Todo filtrado por plan es **server-side**. Filtrar en el cliente equivale a regalar el producto: cualquiera abre DevTools y tiene Pro gratis
 - El campo `plan` del usuario es escribible SOLO desde servidor via webhook de Wompi. Nunca desde el cliente
 - Las reglas de Firestore validan `request.query.limit` contra el plan del usuario
-- Antes de activar Blaze: alertas de presupuesto en Google Cloud Billing, reglas cerradas, limite de escrituras por corrida en el scraper. Firebase no tiene tope duro de gasto
+- Antes de activar Blaze: alertas de presupuesto en Google Cloud Billing, reglas cerradas, limite de escrituras por corrida en la ingesta. Firebase no tiene tope duro de gasto
 
 ## Lecciones aprendidas (aplicar, no repetir el error)
 - La API de Meta Ad Library solo cubre anuncios comerciales en UE/UK por el DSA. Para Colombia devuelve vacio. Lo mismo la Commercial Content Library de TikTok. Verificar cobertura geografica de toda API antes de disenar una feature encima
