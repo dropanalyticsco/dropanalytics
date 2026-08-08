@@ -69,6 +69,27 @@ Pendiente de preguntar a ambos casos, para convertir la impresion en dato:
 
 **Consecuencia:** DT-2 (hablar con dropshippers) queda abierto pero NO bloqueante. El fundador no tiene acceso directo a mas dropshippers - lo cual es informacion de negocio en si misma: si no hay canal para preguntarles, tampoco lo hay para venderles. El spike A4 (descubrir tiendas colombianas) produce como subproducto la lista de contactos, asi que resuelve las dos cosas.
 
+### Investigacion competitiva: Dropdata (sesion 1)
+
+Se recorrio el producto como usuario del plan gratuito, incluidos los tooltips de "como se calcula". Hallazgos completos en `arquitectura.md`, DA-15.
+
+**Lo que cambio:**
+- A1 resuelta parcialmente: las ventas no son reportadas por nadie, son inferidas con stock-diff
+- DA-9 matizada: la competencia SI tiene senal de aceleracion. El diferenciador se estrecha
+- DA-6 ratificada conscientemente: no scrapear Dropi pasa de "no se puede" a "elegimos no hacerlo"
+- A8 nueva, y es la decision mas importante del proyecto
+- DT-7 nuevo: no hay canal de distribucion
+- La calculadora de importacion sube de feature #4 a diferenciador #2, confirmado como hueco
+
+**Dos errores de Claude durante la investigacion, registrados para no repetirlos:**
+
+1. Al ver cifras exactas de ventas (631, 10.747) se afirmo que eran datos reportados y que solo podian venir de sesiones autenticadas via la extension. **Falso.** El tooltip decia literalmente que era stock-diff. Se razono desde la apariencia del dato en vez de buscar la explicacion que la propia interfaz ofrecia
+2. Se afirmo que Dropdata "solo mira mas vendidos" tras ver cuatro pantallas. **Falso.** La pantalla de planes mostraba Radar de Aceleracion. Se concluyo sobre el producto completo con evidencia parcial
+
+Ambos son la misma falla: concluir antes de agotar la evidencia disponible. En un proyecto cuya regla central es "verificar contra la fuente, no contra el resumen", conviene que quede escrito.
+
+**Tambien se corrigio una alarma infundada:** al ver "$29.690.000 COP" de revenue mensual se sugirio que el mercado colombiano era demasiado pequeno para sostener el modelo. Ese numero era el revenue de los 30 productos curados del mes, no del mercado. El GMV real ronda los $3.100 millones COP diarios. El tamano del mercado no es el problema; el numero de dropshippers dispuestos a pagar suscripcion sigue sin saberse.
+
 ### Estado al cierre
 - Documentacion creada y publicada: `SKILL.md`, `README.md`, `REGLAS_IA.md`, `docs/arquitectura.md`, `docs/producto.md`, `docs/bitacora.md`
 - Schema Firestore: no escrito, bloqueado por Fase 0

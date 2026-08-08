@@ -97,6 +97,12 @@ La biblioteca web de Meta si muestra anuncios comerciales colombianos, pero acce
 
 **Riesgo de negocio anotado:** revelar que el proveedor de Dropi cobra 5x el precio de AliExpress es lo que el usuario quiere y lo que Dropi no quiere. No depender de una sola fuente.
 
+### RATIFICACION (sesion 1, tras investigar a Dropdata)
+
+Esta DA se tomo asumiendo, entre otras cosas, que el dato de ventas de Dropi era inaccesible sin credenciales. **Eso resulto falso.** Dropdata lo obtiene con snapshots del stock publico de Dropi dos veces al dia, restando el stock de antes y despues (ver DA-15). Es una tecnica replicable, sin acceso privilegiado.
+
+Por tanto la decision de no scrapear Dropi **no es una limitacion tecnica: es una eleccion de riesgo.** Se ratifica igual, por ToS y por dependencia de una sola fuente, pero queda escrito que es una eleccion revisable y no una imposibilidad. Si algun dia se revierte, sera con una DA nueva que lo diga explicitamente.
+
 ---
 
 ## DA-7 - Identidad de producto por hash perceptual de imagen
@@ -139,6 +145,23 @@ Se calcula desde `created_at` / `published_at` de `products.json` cruzado entre 
 - tendencia de precio a la baja entre tiendas = guerra de precios iniciada, saturacion anticipada
 - longevidad del anuncio = prueba de que el producto convierte, no solo de que se publico
 - cruce con el mismo periodo del ano anterior = distingue tendencia real de estacionalidad
+
+### MATIZ (sesion 1, tras investigar a Dropdata)
+
+La formulacion original de esta DA asumia que la competencia solo ordenaba por volumen acumulado. **Es falso.** Dropdata tiene "Radar de Aceleracion" en su plan Elite: productos despegando dia a dia antes de que exploten en los rankings. Conceptualmente es la misma idea.
+
+La diferencia real no es que ellos midan volumen y nosotros derivada. **Ambos medimos derivada; la diferencia es en que capa de la cadena se dispara la senal.**
+
+```
+Publica  ->  Anuncia  ->  Vende  ->  Stock Dropi baja
+   ^                                        ^
+DropAnalytics                           Dropdata
+(products.json)                        (stock-diff)
+```
+
+El vendedor publica el producto antes de anunciarlo, y lo anuncia antes de vender. El stock de Dropi solo se mueve al final. Por eso la senal de adopcion es estructuralmente anterior a la de stock-diff.
+
+**Esto es una apuesta, no un hecho.** Cuanto tiempo separa la publicacion de la primera venta es una pregunta empirica sin responder (ver A8). Si son dos dias, la ventaja no existe. Si son dos semanas, es el producto entero. El spike de Fase 0 tiene que medirlo.
 
 ---
 
@@ -190,17 +213,79 @@ Los limites por cantidad se mantienen como capa secundaria.
 
 ---
 
+## DA-15 - Analisis competitivo: Dropdata
+
+Investigado en sesion 1 recorriendo el producto como usuario del plan gratuito. Clasificacion: **confirmado en la app**, salvo donde se indique.
+
+### Que es
+Plataforma regional para 11 paises (CL, CO, MX, PY, EC, PE, PA, AR, GT, ES y "Dropea" Europa). Colombia es uno mas, no el foco.
+
+### Como obtienen el dato (lo mas importante)
+Snapshot del stock de Dropi dos veces al dia. La diferencia entre el stock de antes y despues = unidades vendidas. Revenue = unidades x precio promedio. Textual de su tooltip.
+
+**Consecuencias:**
+- No hay foso de datos. Es una tecnica sobre datos publicos de Dropi, replicable
+- Todo su producto sale de ese unico calculo: rankings, tendencias, historial, revenue
+- Es una inferencia fragil: el stock tambien baja por ajustes de inventario, reservas y devoluciones, y si el proveedor reabastece entre snapshots la venta desaparece del calculo
+- Ellos lo saben. En un tooltip advierten que caidas grandes de stock pueden inflar el ranking, y en otro escriben "ventas inferidas". Pero la interfaz titula la columna "VENTAS" a secas
+
+### Su producto
+
+| Pantalla | Que mide |
+|---|---|
+| Ventas por dia | volumen diario |
+| Top 25 (14 dias) | volumen acumulado |
+| Tendencias | persistencia - dias con bajada continua. Producto evergreen, NO emergente |
+| Productos del mes | curado **a mano** por su equipo |
+| Radar de Aceleracion | productos despegando antes de explotar (plan Elite) |
+| Meta Ads Spy | plan Elite. Existe para Colombia |
+| Espia TikTok Trends | plan Pro |
+| Creativos IA | 5/10/20 plantillas de ads al mes segun plan |
+| Calculadora de ganancias | gratis, **sin importacion** |
+
+Su producto de mayor valor (Productos del mes) es manual. Con datos automatizados de 11 paises, la recomendacion premium la arma una persona: su senal automatica no les basta. Interpretacion posible en ambos sentidos - o lo manual no escala y es su debilidad, o el juicio humano es irreemplazable y es nuestra apuesta la que falla.
+
+### Precios
+$14,99 / $24,99 / $34,99 USD al mes. Al cambio, aprox $60.000 / $100.000 / $140.000 COP. Facturacion trimestral con 20% de descuento. El brief original decia "$14.99 USD" sin desglosar los tres planes.
+
+### Freemium
+Muestran las cifras de ventas y ocultan la **identidad** del producto (`ID ****`, precio `****`). Al reves de lo obvio: te demuestran que el dato existe y te cobran por saber a que corresponde. Rotacion diaria con contador de expiracion - diferenciacion por tiempo, igual que DA-14.
+
+### Extension de Chrome
+Es de **salida, no de entrada**: inyecta sus datos en el catalogo de Dropi para que el usuario los vea mientras navega. No es el mecanismo de captura. Y valida el plan en cada consulta, del lado del servidor - la arquitectura correcta, igual que DA-10.
+
+### Tamano del mercado colombiano (segun sus propias cifras)
+87.685 unidades diarias, 4.053 productos activos, 801 proveedores, ticket promedio $35.608. Eso da un GMV del orden de $3.100 millones COP diarios. Son ventas inferidas, no reportadas.
+
+Nota para DA-13: si el mercado activo son ~4.000 productos, el tope de top 200 diario es el 5%. Ahora hay un denominador real contra el cual calibrarlo.
+
+### Lo que NO tienen
+- **Ninguna metrica sobre cuantas tiendas venden un producto.** Su extension ve dentro de Dropi, no ve el pais. Es una separacion estructural, no una omision que corrijan en un sprint
+- **Calculo de importacion.** Su calculadora es 100% nacional: proveedor, envio, ads, despacho. Cero CIF, cero arancel, cero subpartida. Y no lo van a construir porque no escala a 11 paises
+- **Profundidad local colombiana.** Estacionalidad, DIAN, umbrales de courier
+
+### Lo que tienen y nosotros no
+- Cobertura de 11 paises y tiempo acumulado de datos
+- **Comunidad de dropshippers.** Es su canal de distribucion, y es exactamente lo que nos falta (ver DT-7)
+
+---
+
 ## Decisiones abiertas
 
 | # | Decision | Bloquea |
 |---|---|---|
-| A1 | Fuente real de `ventas_estimadas` - dato reportado o inferido? | schema, promesa al usuario |
+| A1 | ~~Fuente real de `ventas_estimadas`~~ **RESUELTA parcialmente** - ver abajo | - |
 | A2 | Destino final del espia de anuncios (DA-5) | roadmap |
 | A3 | Que pasa al vencer un plan: degradacion o gracia (DA-10) | reglas de seguridad |
 | A4 | Como se descubre la lista inicial de tiendas colombianas | todo el pipeline |
 | A5 | Umbral de distancia de Hamming para el match de imagenes (DA-7) | calidad del producto maestro |
 | A6 | Nombre definitivo y dominio | nada, se puede diferir |
 | A7 | Segmento objetivo: principiantes, expertos o ambos? | precio, producto, mensaje, foso |
+| A8 | Cuanto tiempo separa la publicacion de un producto de su primera venta? | **la tesis entera** |
+
+**A1 - resuelta parcialmente.** Sabemos como lo hace la competencia: stock-diff sobre el catalogo publico de Dropi (DA-15). El dato exacto de ventas NO es reportado por nadie - es inferido. Como DA-6 mantiene que no scrapeamos Dropi, `ventas_estimadas` no es un campo que vayamos a tener en el MVP. Queda fuera del schema hasta que se decida lo contrario.
+
+**A8 - la mas importante de todas.** DA-9 apuesta a que la senal de adopcion se dispara antes que la de stock-diff. Eso depende de cuanto tiempo pasa entre que un vendedor publica un producto y su primera venta. Si son dos dias, la ventaja no existe y el diferenciador se cae. Si son dos semanas, es el producto entero. Se mide en el spike de Fase 0 cruzando `published_at` de las tiendas contra la aparicion del producto en rankings.
 
 ---
 

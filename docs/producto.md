@@ -25,9 +25,15 @@ Origen AliExpress USD 6,80 . margen estimado 62%
 
 ## Contra quien competimos
 
-Dropdata.app. Cubre solo Dropi, cobra en USD (14,99-34,99/mes), no traza origen ni calcula importacion, y su ranking principal es de mas vendidos.
+Dropdata.app. Plataforma regional en 11 paises; Colombia es uno mas. Analisis completo en `arquitectura.md`, DA-15.
 
-**Nuestro foso no es el precio.** El precio se iguala en un dia y la UI se copia en un mes. El foso es el archivo historico (DA-2) y, si se construye, la red de tiendas aportando datos.
+Lo esencial: **todo su producto sale de un solo calculo** - snapshot del stock de Dropi dos veces al dia, la diferencia son las ventas inferidas. No tienen acceso privilegiado a nada.
+
+Precios reales: $14,99 / $24,99 / $34,99 USD (aprox $60.000 / $100.000 / $140.000 COP).
+
+**Ya tienen una senal de aceleracion** ("Radar de Aceleracion", plan Elite). El diferenciador no es que nosotros midamos la derivada y ellos no. Es en que capa de la cadena se dispara: ellos ven el stock bajar, nosotros veriamos al vendedor publicar. Ver el MATIZ en DA-9.
+
+**Nuestro foso no es el precio.** El precio se iguala en un dia y la UI se copia en un mes. El foso es el archivo historico (DA-2), la profundidad local que no les conviene construir, y si se logra, la red de tiendas aportando datos.
 
 ---
 
@@ -54,11 +60,13 @@ No se toca el precio hasta resolver A7.
 ## Funcionalidades
 
 ### MVP
-1. Lista semanal de productos en ventana de adopcion (DA-9) - **el producto**
-2. Curva de adopcion por producto (tiendas en el tiempo)
+1. Lista semanal de productos en ventana de adopcion (DA-9) - **el producto**. Diferenciador condicionado a A8
+2. Calculadora de margen con importacion real (DA-12) - **hueco confirmado**. La calculadora de Dropdata es 100% nacional: proveedor, envio, ads, despacho. Cero CIF, cero arancel, cero subpartida. Y no lo van a construir porque no escala a 11 paises
 3. Trazado de origen a AliExpress con precio FOB
-4. Calculadora de margen con aranceles reales (DA-12)
+4. Curva de adopcion por producto (tiendas en el tiempo)
 5. Buscador de productos
+
+**Etiquetado honesto de cifras** (regla transversal, no una feature). Dropdata escribe "ventas inferidas" en sus tooltips y titula la columna "VENTAS" en la interfaz. Marcar cada cifra como reportada, estimada o inferida deja de ser purismo y pasa a ser posicionamiento diferenciador.
 
 ### Fase 2
 6. Alertas de saturacion
@@ -82,6 +90,7 @@ El brief original recomendaba "UI primero". **Se descarta.** La UI no valida nad
 - [ ] Spike de matching: hashear 100 imagenes de Dropi y 100 de AliExpress, medir tasa de acierto y calibrar umbral (A5)
 - [ ] Resolver A1: de donde sale realmente `ventas_estimadas`
 - [ ] Resolver A4: como se descubre la lista de tiendas colombianas
+- [ ] **Resolver A8: medir el desfase entre `published_at` y la aparicion del producto en rankings.** Es el spike que decide si la tesis se sostiene
 
 Sin Fase 0 cerrada no se disena el schema definitivo.
 
@@ -122,6 +131,8 @@ Sin Fase 0 cerrada no se disena el schema definitivo.
 - **DT-6** - Rotacion estructural: si el segmento es el principiante (A7), el usuario deja de necesitar el producto cuando aprende. Sin resolver
 - **DT-3** - Sistema de diseno sin definir: paleta, tipografias, logo. Bloquea cualquier trabajo de UI
 - **DT-4** - Compresion del historico (DA-2) sin implementar. No urge, pero debe existir antes del primer ano de datos
+- **DT-7** - **Sin canal de distribucion.** Dropdata vende "comunidad de dropshippers compartiendo estrategias"; nosotros no tenemos audiencia ni acceso a usuarios. Es el mismo problema que impide hacer DT-2. Sin canal no hay validacion y tampoco hay venta. Riesgo de negocio, no tecnico
+- **DT-8** - Dropdata monetiza creativos con IA (5/10/20 plantillas de ads al mes). Linea de producto no contemplada en el brief. Evaluar si entra al roadmap o se descarta explicitamente
 - **DT-5** - Riesgo de concentracion: si Shopify `products.json` se cierra masivamente, cae la senal principal. Necesita fuente alterna identificada
 
 ## Bugs
