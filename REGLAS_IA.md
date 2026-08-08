@@ -73,6 +73,7 @@ Si una pantalla nueva necesita mas de 10 lecturas por carga, se rediseña el mod
 - Commits de codigo y de documentacion **siempre separados**
 - Tipos: `feat` `fix` `docs` `refactor`
 - `sw.js` se commitea al final, por separado, con bump de `CACHE_NAME`. El bump va en el ultimo commit, despues de que los archivos corregidos ya esten commiteados - nunca antes
+- El Skill se versiona dentro del repo, en `.claude/skills/dropanalytics/SKILL.md`. Esa copia es la fuente de verdad; si existe otra en la carpeta de skills de la cuenta, manda la del repo. Se actualiza en el mismo commit que la documentacion
 
 ## 8. Tickets
 

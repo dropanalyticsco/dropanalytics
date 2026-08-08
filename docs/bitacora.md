@@ -36,11 +36,28 @@ Las tres de mayor impacto:
 - **La familiaridad con un stack no es argumento arquitectonico.** RTDB es correcta para Organiza2 y equivocada aqui, por patrones de acceso distintos
 - **Borrar historico parecia obvio ("las modas son pasajeras") y es el peor error posible.** El valor no esta en el producto viejo sino en el patron que revela. Sin historico no hay alertas de saturacion, no hay estacionalidad y no hay foso
 
+### Cierre: repositorio creado
+
+- Repo: `github.com/dropanalyticsco/dropanalytics`, publico, rama `main`
+- Local: `C:\Projects\dropanalyticsco\dropanalytics`
+- Commit raiz `223feff` - "docs: estructura inicial del proyecto y reglas de trabajo", 7 archivos
+- Regla de Oro verificada: `raw.githubusercontent.com/dropanalyticsco/dropanalytics/main/[path]` responde. A partir de ahora se verifica contra el codigo, no contra el resumen
+- GitHub Pages: pendiente de activar, sin urgencia hasta que exista `index.html`
+
+**Convencion confirmada:** el Skill se versiona DENTRO del repo, en `.claude/skills/<nombre-del-skill>/SKILL.md`. Se verifico contra los otros dos proyectos: `follower-app/follower/.claude/skills/follower/` y `organiza2/hogar/.claude/skills/organiza2/`. La subcarpeta lleva el nombre del skill, no el de la organizacion - por eso es `dropanalytics` y no `dropanalyticsco`. **La copia del repo es la fuente de verdad**; si existe otra en la carpeta de skills de la cuenta, manda la del repo.
+
+**Tropiezos del montaje (para no repetirlos):**
+- Se creo primero un repo `dropanalyticsco` bajo la cuenta personal y despues la organizacion del mismo nombre. No hay conflicto tecnico (son espacios de nombres distintos), pero el repo estaba en el lugar equivocado. Se descarto Transfer ownership porque no renombra: habria quedado como `dropanalyticsco/dropanalyticsco`. Se borro y se creo de nuevo
+- `$lineas = @(...)` y `Set-Content` en una sola linea necesitan `;` entre medio, o PowerShell lanza "Unexpected token"
+- `Rename-Item` recibe solo el nombre nuevo en `-NewName`, nunca una ruta completa
+- El `.gitignore` quedo bien: `git check-ignore -v .env` respondio por la linea 3 (`*.env`), no por la 2. El comodin matchea primero, el resultado es el mismo
+- Los warnings de LF/CRLF en Windows son ruido, no un problema
+
 ### Estado al cierre
-- Documentacion creada: `SKILL.md`, `docs/arquitectura.md`, `docs/producto.md`, `docs/bitacora.md`
-- Repo: no creado
+- Documentacion creada y publicada: `SKILL.md`, `README.md`, `REGLAS_IA.md`, `docs/arquitectura.md`, `docs/producto.md`, `docs/bitacora.md`
 - Schema Firestore: no escrito, bloqueado por Fase 0
 - 6 decisiones abiertas (A1-A6 en `arquitectura.md`)
+- Cero codigo de producto. Sigue siendo un proyecto de definicion
 
 ### Proxima sesion
 Fase 0: spikes de datos. Concretamente A1 (fuente de `ventas_estimadas`) y A4 (descubrimiento de tiendas), que son los que bloquean el schema.
