@@ -289,6 +289,40 @@ Nota para DA-13: si el mercado activo son ~4.000 productos, el tope de top 200 d
 
 ---
 
+## A4 - Descubrimiento de tiendas colombianas (abierta, bloquea el pipeline)
+
+Detectar que un dominio es Shopify es trivial: DNS apuntando a infraestructura de Shopify (CNAME a `shops.myshopify.com` o su IP fija), confirmado con `dominio.com/products.json`. **El problema es de donde salen los dominios candidatos.**
+
+### Opcion A - Anunciantes en la biblioteca web de Meta
+
+**Verificado en sesion 1:** la interfaz web SI permite filtrar por Colombia. El filtro de pais es obligatorio y se combina con la categoria "todos los anuncios". Esto no contradice DA-5: lo que no cubre Colombia es la **API**, no la web.
+
+Para anuncios comerciales solo se ve texto, imagen, fecha de inicio y plataforma - sin gasto ni impresiones, que quedan reservados a anuncios politicos. Para A4 basta: se necesita el dominio de destino y la fecha, no la inversion.
+
+**Limitaciones que importan (verificadas):**
+- La busqueda por palabra clave cubre solo el texto del anuncio y el nombre del anunciante
+- Varias palabras usan logica AND, no hay operador OR, no hay coincidencia aproximada ("auricular" puede no encontrar "auriculares")
+- **No hay OCR**: el texto incrustado en la imagen o el video no es buscable. Si el dropshipper solo nombra el producto en el video, es invisible
+
+Consecuencia: no es una consulta que barre Colombia entera. Son **muchas consultas por termino**, y la cobertura depende de la calidad del diccionario de busqueda. Mas laborioso de lo que parecia al plantearlo.
+
+A favor: una tienda que paga publicidad esta activa, y de paso da nombres y contactos - resuelve DT-7 en paralelo.
+
+### Opcion B - DNS masivo sobre dominios `.co` y `.com.co`
+Fuentes de dominios: Common Crawl (gratis, con indice consultable), listas tipo Tranco, o servicios de deteccion de stack como PublicWWW o BuiltWith (de pago). Cobertura amplia y reproducible, pero trae marcas establecidas, tiendas muertas y negocios que no son dropshipping. Ademas las tiendas de dropshipping son nuevas, que es lo que peor cubren las listas de dominios populares.
+
+### Opcion C - Redes sociales y comunidades
+TikTok e Instagram de dropshippers colombianos con enlace en bio. Grupos de Facebook de Dropi y Mastershop. Manual y lento - decenas, no cientos - pero son dropshippers reales y verificables, y son personas con las que se puede hablar.
+
+### Recomendacion: C primero, A como motor
+C da 15-20 tiendas en media hora. Sirve para dos cosas antes de automatizar nada: calibrar el detector de DA-8, y **extraer el vocabulario real que usan los anuncios colombianos**, que es lo que hace productiva la Opcion A.
+
+B queda de reserva si A se queda corta.
+
+Razon de fondo para preferir A sobre B: para medir A8 no hacen falta todas las tiendas del pais, solo las que publican productos nuevos con frecuencia. Una tienda que anuncia es una tienda que esta probando productos - exactamente la poblacion que genera la senal de adopcion.
+
+---
+
 ## A7 - Segmento objetivo (abierta, alta prioridad)
 
 **Hipotesis de campo (sesion 1):** el producto es para quien recien empieza. Los dropshippers con experiencia ya tienen metodo propio - proveedores de confianza, grupos privados, olfato - y no sienten el problema con la misma intensidad.

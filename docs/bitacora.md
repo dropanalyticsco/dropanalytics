@@ -90,6 +90,25 @@ Ambos son la misma falla: concluir antes de agotar la evidencia disponible. En u
 
 **Tambien se corrigio una alarma infundada:** al ver "$29.690.000 COP" de revenue mensual se sugirio que el mercado colombiano era demasiado pequeno para sostener el modelo. Ese numero era el revenue de los 30 productos curados del mes, no del mercado. El GMV real ronda los $3.100 millones COP diarios. El tamano del mercado no es el problema; el numero de dropshippers dispuestos a pagar suscripcion sigue sin saberse.
 
+### Hallazgo de posicionamiento: el competidor real es el tiempo
+
+Surgio al trabajar A4. Para descubrir tiendas colombianas hay que armar un diccionario de terminos, hacer decenas de consultas en la biblioteca de Meta, cruzar resultados y verificar dominios. Es exactamente lo que hace el dropshipper principiante buscando producto - solo que el lo repite cada semana y sin saber que esta buscando.
+
+**El argumento de venta no es "tenemos mejores datos". Es el tiempo.** No competimos contra Dropdata, competimos contra las horas semanales que alguien pierde mirando catalogos. Si el producto devuelve cinco de esas seis horas, los $24.900 no se comparan contra el precio de Dropdata sino contra el tiempo del usuario.
+
+**Advertencia registrada para no engañarse:** "es dificil y toma tiempo" no implica "pagarian por resolverlo". Mucha gente tolera problemas costosos sin pagar por soluciones. Lo que convierte molestia en negocio son tres condiciones:
+- que el dolor sea **frecuente** - se cumple, buscar producto es semanal
+- que sea **consciente** - parece cumplirse, dos personas lo describieron sin que nadie preguntara
+- que el ahorro sea **visible** - SIN VERIFICAR, y depende de que la lista sea corta y acertada, no de que tenga mas datos
+
+Esto devuelve todo a la pregunta rectora: si el producto reduce de 160.000 a 10, ahorra tiempo. Si reduce de 160.000 a 200 con filtros, sigue siendo trabajo.
+
+### Correccion sobre la biblioteca de Meta (A4)
+
+Durante la sesion se dudo de si la biblioteca de Meta permite filtrar por pais. **Si permite** - el filtro de pais es obligatorio en la interfaz web y se combina con la categoria "todos los anuncios". La confusion venia de DA-5, que dice que la **API** no cubre anuncios comerciales fuera de UE/UK. Ambas cosas son ciertas y se refieren a canales distintos: API no, web si.
+
+La limitacion real es otra y quedo documentada en A4: la busqueda solo cubre el texto del anuncio y el nombre del anunciante, sin OCR. Un producto nombrado unicamente en el video es invisible.
+
 ### Estado al cierre
 - Documentacion creada y publicada: `SKILL.md`, `README.md`, `REGLAS_IA.md`, `docs/arquitectura.md`, `docs/producto.md`, `docs/bitacora.md`
 - Schema Firestore: no escrito, bloqueado por Fase 0
