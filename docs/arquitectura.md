@@ -19,7 +19,7 @@ Toda fuente debe estar en esta tabla antes de usarse. Ver "Regla de Oro de datos
 | TikTok Commercial Content Library | oficial pero INUTIL para CO | descartada | Solo EEE, Suiza y Reino Unido |
 | Biblioteca web de Meta | scraping | sin decidir | Si muestra anuncios comerciales de Colombia, pero por via no oficial |
 | TikTok Creative Center | scraping | sin decidir | Web publica, no limitada a Europa |
-| Dropi | scraping | fuera del MVP | Se reincorpora via extension de navegador cuando haya usuarios |
+| Dropi | scraping | fuera del MVP | Se reincorpora via extension de navegador cuando haya usuarios. Excepcion puntual de medicion en DA-16 |
 | Mastershop | scraping | fase 2 | |
 | Temu / Shein | scraping | solo referencia manual | Anti-bot agresivo. Sirven como techo de precio al consumidor, no como costo de origen |
 
@@ -267,6 +267,24 @@ Nota para DA-13: si el mercado activo son ~4.000 productos, el tope de top 200 d
 ### Lo que tienen y nosotros no
 - Cobertura de 11 paises y tiempo acumulado de datos
 - **Comunidad de dropshippers.** Es su canal de distribucion, y es exactamente lo que nos falta (ver DT-7)
+
+---
+
+## DA-16 - Excepcion puntual: stock-diff de Dropi solo para medir A8
+
+**Decision:** se autoriza una unica excepcion a DA-6: leer el stock publico de Dropi con snapshots ligeros (requests directos, no scraping con navegador) para calcular el desfase entre `published_at` de un producto en tiendas monitoreadas y el primer movimiento de stock que se le detecte en Dropi.
+
+**Alcance, para que no se confunda con revertir DA-6:**
+- Es instrumento de medicion para A8, no fuente de produccion. No entra al pipeline de ingesta ni al schema del producto
+- Se limita a los productos publicados por el panel de tiendas que salga de A4, no al catalogo completo de Dropi
+- Tiene fecha de cierre: termina cuando A8 quede resuelta, no es una integracion permanente
+- Si en algun momento se decide usar stock-diff de Dropi como fuente de produccion, eso requiere su propia DA explicita marcando DA-6 como revertida - esta DA-16 no lo hace
+
+**Metodologia (para que A8 no quede circular):** no se preselecciona una lista de "productos ganadores". Se hace seguimiento a TODOS los productos nuevos que publiquen las tiendas del panel durante la ventana de observacion, sin saber de antemano cuales van a escalar en tiendas (DA-9) y cuales no. La comparacion valida es entre el subgrupo que si escalo despues y el que no - no un numero aislado sobre productos elegidos porque ya se sabia que ganaron.
+
+**Tamano de muestra:** no fijado a priori (se descartaron 10/20 como numeros arbitrarios). Lo determina el ritmo real de publicacion de productos nuevos en el panel de tiendas, medido en el spike de Shopify. Si el ritmo es demasiado bajo para una muestra util, se alarga la ventana de observacion en vez de forzar un numero.
+
+**Pendiente:** el panel de tiendas (A4) y el ritmo de publicacion (spike Shopify) todavia no existen. Esta DA se activa cuando esos dos esten resueltos.
 
 ---
 
