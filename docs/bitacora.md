@@ -4,6 +4,45 @@ Historial de sesiones. La entrada mas reciente arriba.
 
 ---
 
+## Sesion 2 - 3 de septiembre de 2026
+
+**Tipo:** mixta. Empezo como spikes de datos (Fase 0) y termino en una decision de arquitectura (DA-17, reversion de DA-6). Se escribio un script (`spike_shopify.py`), pero no hay codigo de producto.
+
+**Punto de partida:** Fase 0 sin cerrar. Bloqueaban A1 (fuente real de `ventas_estimadas`), A4 (descubrimiento de tiendas colombianas) y A8 (desfase entre publicacion y primera venta, la apuesta central de DA-9).
+
+### Camino recorrido
+
+1. **Se definio como abordar los spikes.** Antes de escribir codigo se discutio por que la imagen es la llave de match entre plataformas (DA-7) y como conseguirla sin infringir derechos (fotos de catalogo publico, no de terceros).
+2. **Se redacto y publico DA-16**: una excepcion puntual y acotada a DA-6, autorizando snapshots ligeros de stock de Dropi solo para medir A8, con metodologia explicita para evitar sesgo de supervivencia (seguir toda la cohorte de productos nuevos, no preseleccionar "ganadores"). Se verifico el push contra GitHub, incluido un caso de cache de CDN desactualizada que se resolvio consultando la URL del commit especifico.
+3. **Se retomo A4 (descubrimiento de tiendas).** El usuario reporto 5 dias de busqueda manual sin encontrar una sola tienda colombiana conectada a Dropi - solo telefonos de WhatsApp y ofertas para crear tienda. Esto disparo la sospecha de que Colombia funciona mas por WhatsApp/Instagram/TikTok que por tiendas propias.
+4. **Se investigo el tamano del universo Shopify en Colombia** (StoreCensus, StoreRadar) para separar "no hay tiendas" de "las tiendas no se dejan encontrar". Los tres numeros obtenidos (65.625, 40.791, 9.082) resultaron mutuamente inconsistentes, pero todos coinciden en "decenas de miles" - la poblacion existe, el metodo de busqueda era el problema.
+5. **Se escribio y ejecuto `spike_shopify.py`** contra 20 dominios (muestra gratuita de StoreRadar): consulta `/products.json`, extrae `vendor`/SKUs/fechas de publicacion, revisa mencion de "dropi" en el HTML. Resultado: 0 de 20 confirmadas. Se verifico ademas en navegador real (con inspeccion de red) sobre los dos candidatos mas prometedores (vendors con nombre de placeholder por defecto de Shopify) - tambien negativo.
+6. **Se exploro un giro hacia AliExpress "hot products" cruzado con Amazon/Mercado Libre** (lo que no esta en esos dos ya "no sirve" para vender, lo nuevo si), con Dropi como filtro de catalogo disponible en Colombia. Se verifico que la API de afiliados de AliExpress si tiene un endpoint real de hot-products (no solo busqueda por palabra clave). Se descarto tras analizar que el resultado seria una senal de "tendencia global + disponible para traer", no la senal de "adopcion colombiana real" que es la promesa central del producto - una promesa distinta y menor a la documentada.
+7. **El usuario aporto evidencia de campo de Dropdata** en tres capturas: un correo de marketing suyo (producto "liderando en Colombia", con cifras de ventas inferidas y pie de pagina que dice literalmente "estimados a partir de la variacion de stock en Dropi"), resultados de busqueda dentro del catalogo real de Dropi (IDs numericos de ~7 digitos, campo SKU opcional de texto libre, campo "Proveedor" como nombre del vendedor), y la landing page de Dropdata ("ventas reales de Dropi, Dropea y DropLatam").
+8. **Decision final:** con la ruta de Shopify agotada empiricamente y la prueba de que el stock-diff de Dropi es una tecnica madura y monetizada en produccion por al menos un competidor, el usuario ratifico revertir DA-6. Se redacto **DA-17**, reversion formal, con sus consecuencias documentadas sobre DA-9 (A8 pasa de "abierta" a "superada, no resuelta") y sobre el foso del producto (se apoya en DA-2 e DA-12, no en el momento de deteccion). Se agrego A9 (mitigaciones de riesgo de produccion del scraping).
+
+### Que cambio en la documentacion
+
+- **DA-6**: marcada REVERTIDA, contenido original preservado sin editar.
+- **DA-17** (nueva): Dropi (stock-diff) pasa a ser fuente de produccion.
+- **DA-9**: nota de sesion 2 en el MATIZ, senalando que A8 queda superada, no resuelta.
+- **DA-15**: agregado el hallazgo de que Dropdata tambien usa Dropea y DropLatam, mas una seccion de evidencia de campo (correo + landing page).
+- **DA-16**: queda absorbida por DA-17 (ya no es una excepcion puntual, es el mecanismo de produccion).
+- **Decisiones abiertas**: A1 resuelta, A8 superada, A9 nueva.
+- **A4**: agregada seccion de resultado empirico negativo, con diagnostico (WhatsApp/redes por encima de tienda propia).
+- **producto.md**: reposicionamiento competitivo (el diferenciador ya no es "lo vemos primero"), MVP items 1 y 4 reescritos, checklist de Fase 0 actualizado, DT-5 revisado, DT-9 nueva (riesgo de produccion del scraping).
+
+### Aprendizajes de la sesion
+
+- **Una hipotesis de arquitectura se abandona con evidencia, no con cansancio.** DA-9 se sostuvo durante toda la sesion pese a las dudas del usuario, hasta que se agoto la ruta empirica (spike negativo) Y aparecio evidencia directa de que la alternativa funciona en produccion (Dropdata). Ninguna de las dos solas hubiera bastado para revertir DA-6
+- **"No lo encuentro" no prueba "no existe" - hay que medir el universo antes de rendirse.** La busqueda manual de 5 dias sugeria que Colombia no tenia tiendas Shopify. Medir el tamano del universo (StoreCensus/StoreRadar) mostro que el problema era de metodo de descubrimiento, no de poblacion - aunque el spike real confirmo que, de esa poblacion, casi ninguna sirve para el proposito buscado
+- **Una fuente inconsistente entre si sigue siendo evidencia util si todas apuntan en la misma direccion.** Tres cifras contradictorias del tamano de Shopify en Colombia no sirven como dato duro, pero las tres coincidiendo en "decenas de miles" si sirvio para descartar una hipotesis
+- **Verificar la herramienta antes de confiar en su resultado.** `WebFetch` pudo alcanzar dominios que `curl` sandboxed no podia, pero fallo al reproducir JSON exacto y datos temporales (fechas) - bueno para reconocimiento, no confiable para extraccion de datos criticos. De ahi la necesidad del script real
+- **Un cambio de arquitectura no invalida todo el trabajo previo.** DA-16 (la excepcion puntual) no se borro: se documenta como absorbida por DA-17, y el `spike_shopify.py` sigue siendo util para DA-7/DA-8 aunque ya no sea el mecanismo central de descubrimiento
+- **Evitar sesgo de supervivencia exige disenar la medicion antes de tener datos.** La correccion de seguir toda la cohorte de productos nuevos (no solo "ganadores" conocidos) para medir A8, aunque A8 termino superada antes de ejecutarse, es un patron reutilizable para cualquier medicion futura de este tipo
+
+---
+
 ## Sesion 1 - 8 de agosto de 2026
 
 **Tipo:** definicion. Cero codigo escrito.

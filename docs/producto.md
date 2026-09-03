@@ -27,13 +27,13 @@ Origen AliExpress USD 6,80 . margen estimado 62%
 
 Dropdata.app. Plataforma regional en 11 paises; Colombia es uno mas. Analisis completo en `arquitectura.md`, DA-15.
 
-Lo esencial: **todo su producto sale de un solo calculo** - snapshot del stock de Dropi dos veces al dia, la diferencia son las ventas inferidas. No tienen acceso privilegiado a nada.
+Lo esencial: **todo su producto sale de un solo calculo** - snapshot del stock de Dropi (y, segun su propia landing page, tambien de Dropea y DropLatam) dos veces al dia, la diferencia son las ventas inferidas. No tienen acceso privilegiado a nada.
 
 Precios reales: $14,99 / $24,99 / $34,99 USD (aprox $60.000 / $100.000 / $140.000 COP).
 
-**Ya tienen una senal de aceleracion** ("Radar de Aceleracion", plan Elite). El diferenciador no es que nosotros midamos la derivada y ellos no. Es en que capa de la cadena se dispara: ellos ven el stock bajar, nosotros veriamos al vendedor publicar. Ver el MATIZ en DA-9.
+**Reposicionamiento (sesion 2, DA-17 en arquitectura.md).** Se intento diferenciar por velocidad de deteccion: nosotros veriamos al vendedor publicar, antes de que el stock de Dropi se mueva. Esa ruta se probo en Fase 0 y no dio poblacion suficiente de tiendas colombianas rastreables (ver `arquitectura.md`, A4 y DA-17). Se decidio construir sobre la misma tecnica de Dropdata (stock-diff de Dropi) en vez de intentar adelantarsele. El diferenciador deja de ser "lo vemos primero" y pasa a ser **profundidad local** (calculadora de importacion real, historico de largo plazo) - ver mas abajo.
 
-**Nuestro foso no es el precio.** El precio se iguala en un dia y la UI se copia en un mes. El foso es el archivo historico (DA-2), la profundidad local que no les conviene construir, y si se logra, la red de tiendas aportando datos.
+**Nuestro foso no es el precio ni el momento de deteccion.** El precio se iguala en un dia y la UI se copia en un mes. El foso es el archivo historico (DA-2) y la calculadora de importacion (DA-12), la profundidad local que no les conviene construir porque no escala a sus 11 paises.
 
 ---
 
@@ -60,10 +60,10 @@ No se toca el precio hasta resolver A7.
 ## Funcionalidades
 
 ### MVP
-1. Lista semanal de productos en ventana de adopcion (DA-9) - **el producto**. Diferenciador condicionado a A8
+1. Lista semanal de productos en ventana de adopcion (DA-9) - **el producto**. Mecanismo actualizado en sesion 2: la velocidad se mide sobre stock-diff de Dropi (DA-17), no sobre publicaciones en tiendas Shopify como se planteaba originalmente. El diferenciador ya no es el momento de deteccion, sino la profundidad del analisis (ver "Contra quien competimos")
 2. Calculadora de margen con importacion real (DA-12) - **hueco confirmado**. La calculadora de Dropdata es 100% nacional: proveedor, envio, ads, despacho. Cero CIF, cero arancel, cero subpartida. Y no lo van a construir porque no escala a 11 paises
 3. Trazado de origen a AliExpress con precio FOB
-4. Curva de adopcion por producto (tiendas en el tiempo)
+4. Curva de adopcion por producto (evolucion de ventas inferidas en el tiempo, via stock-diff de Dropi - ver DA-17). Reemplaza la version original basada en conteo de tiendas publicando, que no tuvo poblacion suficiente (ver A4)
 5. Buscador de productos
 
 **Etiquetado honesto de cifras** (regla transversal, no una feature). Dropdata escribe "ventas inferidas" en sus tooltips y titula la columna "VENTAS" en la interfaz. Marcar cada cifra como reportada, estimada o inferida deja de ser purismo y pasa a ser posicionamiento diferenciador.
@@ -86,11 +86,12 @@ El brief original recomendaba "UI primero". **Se descarta.** La UI no valida nad
 
 ### Fase 0 - Spikes de datos (antes de cualquier codigo de producto)
 - [ ] Spike Mercado Libre: registrar app, verificar que devuelve `sold_quantity` y en que rangos
-- [ ] Spike Shopify: probar `products.json` en 20 tiendas colombianas, medir cuantas lo bloquean, confirmar que trae `created_at`
+- [x] Spike Shopify: hecho (sesion 2). 20 dominios probados con `spike_shopify.py`. Resultado: 0/20 confirmadas como conectadas a Dropi - insuficiente para sostener deteccion de adopcion por publicacion (ver `arquitectura.md`, A4 y DA-17). Sigue util para DA-7/DA-8 donde si haya tienda real detectada
 - [ ] Spike de matching: hashear 100 imagenes de Dropi y 100 de AliExpress, medir tasa de acierto y calibrar umbral (A5)
-- [ ] Resolver A1: de donde sale realmente `ventas_estimadas`
-- [ ] Resolver A4: como se descubre la lista de tiendas colombianas
-- [ ] **Resolver A8: medir el desfase entre `published_at` y la aparicion del producto en rankings.** Es el spike que decide si la tesis se sostiene
+- [x] Resolver A1: RESUELTA (sesion 2). `ventas_estimadas` sale de stock-diff sobre el catalogo publico de Dropi, la misma tecnica de Dropdata (ver DA-17)
+- [x] Explorar A4: explorado (sesion 2). Resultado negativo para el proposito de deteccion de adopcion; sigue abierto para el proposito de conseguir contactos (DT-7)
+- [x] ~~Resolver A8~~: SUPERADA (sesion 2). No se resuelve - la ruta que la iba a responder no tuvo poblacion suficiente. Ver DA-17
+- [ ] Spike Dropi stock-diff hacia produccion: validar cadencia real de snapshots, cobertura del catalogo y estabilidad del acceso antes de depender de esto en serio (ver A9)
 
 Sin Fase 0 cerrada no se disena el schema definitivo.
 
@@ -133,7 +134,8 @@ Sin Fase 0 cerrada no se disena el schema definitivo.
 - **DT-4** - Compresion del historico (DA-2) sin implementar. No urge, pero debe existir antes del primer ano de datos
 - **DT-7** - **Sin canal de distribucion.** Dropdata vende "comunidad de dropshippers compartiendo estrategias"; nosotros no tenemos audiencia ni acceso a usuarios. Es el mismo problema que impide hacer DT-2. Sin canal no hay validacion y tampoco hay venta. Riesgo de negocio, no tecnico
 - **DT-8** - Dropdata monetiza creativos con IA (5/10/20 plantillas de ads al mes). Linea de producto no contemplada en el brief. Evaluar si entra al roadmap o se descarta explicitamente
-- **DT-5** - Riesgo de concentracion: si Shopify `products.json` se cierra masivamente, cae la senal principal. Necesita fuente alterna identificada
+- **DT-5** - Riesgo de concentracion (revisado sesion 2): la fuente principal ya no es Shopify `products.json`, es el stock publico de Dropi (DA-17). Si Dropi bloquea o cierra el acceso publico al stock, cae la senal completa - no hay fuente alterna identificada todavia. Diversificar hacia Dropea/DropLatam (igual que Dropdata) mitigaria esto; ver A9
+- **DT-9** - Riesgo de produccion del stock-diff de Dropi (ver A9): rotacion de IP, limites de frecuencia de consulta, deteccion temprana de bloqueo, plan B si el acceso se cierra. Sin definir esto, no se debe depender del stock-diff como fuente unica en produccion real
 
 ## Bugs
 

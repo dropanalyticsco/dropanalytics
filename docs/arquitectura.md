@@ -19,7 +19,7 @@ Toda fuente debe estar en esta tabla antes de usarse. Ver "Regla de Oro de datos
 | TikTok Commercial Content Library | oficial pero INUTIL para CO | descartada | Solo EEE, Suiza y Reino Unido |
 | Biblioteca web de Meta | scraping | sin decidir | Si muestra anuncios comerciales de Colombia, pero por via no oficial |
 | TikTok Creative Center | scraping | sin decidir | Web publica, no limitada a Europa |
-| Dropi | scraping | fuera del MVP | Se reincorpora via extension de navegador cuando haya usuarios. Excepcion puntual de medicion en DA-16 |
+| Dropi | scraping | fuente de produccion (ver DA-17) | DA-6 revertida en sesion 2. Snapshots de stock publico dos veces al dia, tecnica igual a Dropdata (ver DA-15) |
 | Mastershop | scraping | fase 2 | |
 | Temu / Shein | scraping | solo referencia manual | Anti-bot agresivo. Sirven como techo de precio al consumidor, no como costo de origen |
 
@@ -90,6 +90,8 @@ La biblioteca web de Meta si muestra anuncios comerciales colombianos, pero acce
 ---
 
 ## DA-6 - Fuentes legitimas primero, cero scraping de Dropi en el MVP
+
+**ESTADO: REVERTIDA en sesion 2 por DA-17.** Se deja el contenido original completo abajo, sin editar, por la regla de no borrar decisiones - ver DA-17 para la decision vigente y el porque del cambio.
 
 **Decision:** el MVP se construye sobre Mercado Libre API + Shopify `products.json` + AliExpress afiliados. Dropi no se scrapea.
 
@@ -163,6 +165,8 @@ El vendedor publica el producto antes de anunciarlo, y lo anuncia antes de vende
 
 **Esto es una apuesta, no un hecho.** Cuanto tiempo separa la publicacion de la primera venta es una pregunta empirica sin responder (ver A8). Si son dos dias, la ventaja no existe. Si son dos semanas, es el producto entero. El spike de Fase 0 tiene que medirlo.
 
+**Nota (sesion 2, DA-17):** el spike de Fase 0 que este parrafo pedia se hizo, y no pudo ejecutarse tal como estaba planteado - no porque fallara la medicion, sino porque la poblacion de tiendas Shopify colombianas detectables resulto insuficiente (ver A4 y DA-17). La pregunta de A8 queda superada, no resuelta: DA-17 revierte DA-6 y construye sobre stock-diff de Dropi directamente, en vez de intentar adelantarsele.
+
 ---
 
 ## DA-10 - El campo `plan` es escribible solo desde servidor
@@ -223,6 +227,8 @@ Plataforma regional para 11 paises (CL, CO, MX, PY, EC, PE, PA, AR, GT, ES y "Dr
 ### Como obtienen el dato (lo mas importante)
 Snapshot del stock de Dropi dos veces al dia. La diferencia entre el stock de antes y despues = unidades vendidas. Revenue = unidades x precio promedio. Textual de su tooltip.
 
+**Actualizacion (sesion 2):** la landing page de Dropdata dice textualmente "ventas reales de Dropi, Dropea y DropLatam" - no es solo Dropi. Aplican la misma tecnica de stock-diff sobre al menos tres plataformas de fulfillment/dropshipping regionales, no una sola. Esto refuerza que la tecnica es generica (cualquier plataforma con catalogo de stock publico es candidata) y que "depender de una sola fuente" (el riesgo que motivaba DA-6) es precisamente lo que Dropdata ya evito diversificando.
+
 **Consecuencias:**
 - No hay foso de datos. Es una tecnica sobre datos publicos de Dropi, replicable
 - Todo su producto sale de ese unico calculo: rankings, tendencias, historial, revenue
@@ -259,6 +265,15 @@ Es de **salida, no de entrada**: inyecta sus datos en el catalogo de Dropi para 
 
 Nota para DA-13: si el mercado activo son ~4.000 productos, el tope de top 200 diario es el 5%. Ahora hay un denominador real contra el cual calibrarlo.
 
+### Evidencia de campo (sesion 2)
+
+Dos piezas de evidencia directa, no inferida:
+
+1. **Correo de marketing de Dropdata**, recibido por un usuario real del producto: titular "Un producto esta liderando esta semana en Colombia", producto "GOTAS DRENAJE LINFATICO", 6.791 ventas en 14 dias, precio promedio $13.000, "Hay 7 productos mas en el ranking. En conjunto registraron 36.812 ventas en 14 dias". Pie de pagina: "Datos de ventas estimados a partir de la variacion de stock en Dropi" - son transparentes con sus propios usuarios sobre el metodo, en letra pequena.
+2. **Landing page de Dropdata**, titular "Descubre que se vende HOY con ventas reales de Dropi", subtitulo "Rankings, proveedores y tendencias con las ventas verificadas de Dropi, Dropea y DropLatam. Encuentra tu proximo ganador antes de que se sature."
+
+Confirma dos cosas a la vez: que el negocio de vender esta senal via correo/suscripcion funciona en la practica (no es una funcionalidad secundaria, es el gancho de marketing), y que la fuente real son tres plataformas, no una.
+
 ### Lo que NO tienen
 - **Ninguna metrica sobre cuantas tiendas venden un producto.** Su extension ve dentro de Dropi, no ve el pais. Es una separacion estructural, no una omision que corrijan en un sprint
 - **Calculo de importacion.** Su calculadora es 100% nacional: proveedor, envio, ads, despacho. Cero CIF, cero arancel, cero subpartida. Y no lo van a construir porque no escala a 11 paises
@@ -288,22 +303,49 @@ Nota para DA-13: si el mercado activo son ~4.000 productos, el tope de top 200 d
 
 ---
 
+## DA-17 - Reversion de DA-6: Dropi (stock-diff) como fuente de produccion
+
+**Decision:** se revierte DA-6. Dropi deja de ser una fuente excluida y pasa a ser la fuente de produccion principal, via snapshots de su stock publico dos veces al dia (la misma tecnica de DA-15/DA-16), no via scraping de HTML con navegador ni acceso a cuentas de terceros.
+
+**Razon (dos hechos independientes, sesion 2):**
+
+1. **La ruta de DA-9 se agoto empiricamente, no en teoria.** El spike de Shopify (20 dominios, ver A4 y `spike_shopify.py`) no encontro ni una sola tienda colombiana confirmada como conectada a Dropi con el detector de DA-8. Una busqueda manual paralela de 5 dias tampoco encontro tiendas via redes sociales o grupos - solo telefonos de WhatsApp y ofertas para crear tienda, nunca vendedores activos con tienda propia. La hipotesis de que el dropshipper colombiano vende desde una tienda Shopify rastreable es, en la practica, minoritaria: la mayoria opera por WhatsApp/Instagram/TikTok con pedido manual, consistente con el sesgo de muestra que ya anotaba DA-8.
+
+2. **Dropdata (DA-15) es prueba de que la tecnica funciona y se monetiza.** Evidencia de campo (correo de marketing de Dropdata mostrando un producto "liderando en Colombia", 6.791 ventas en 14 dias; landing page de Dropdata: "ventas reales de Dropi, Dropea y DropLatam"). No es una idea de laboratorio: es un producto en produccion, cobrando suscripcion, sobre exactamente este dato.
+
+**Consecuencia sobre el diferenciador (DA-9):** la apuesta original de DA-9 -que la senal de adopcion se dispara antes que el stock-diff porque publicar precede a vender- queda **sin poder probarse por la ruta planeada**, porque esa ruta (rastrear `published_at` de tiendas Shopify colombianas) no tiene suficiente poblacion real para sostener el producto. A8 queda superada: no es que se haya resuelto, es que la pregunta deja de ser el camino critico. Se documenta como A8 superada, no como A8 resuelta.
+
+**Consecuencia sobre el foso:** sin el diferenciador de "detectar antes que Dropdata", el foso deja de ser el momento de deteccion y pasa a apoyarse en lo que ya estaba en DA-2 y DA-12: profundidad de historico y calculadora de importacion real (CIF, subpartida, DIAN), que Dropdata no construye porque no le escala a 11 paises. Tambien queda abierta la posibilidad de replicar el hallazgo de Dropdata de sumar Dropea y DropLatam como fuentes adicionales, si en el futuro se expande a otros paises.
+
+**DA-16 queda absorbida.** Su alcance (snapshots ligeros de stock, solo para medir A8) queda contenido dentro de esta decision mas amplia. Ya no aplica la restriccion de "no es fuente de produccion" ni la fecha de cierre atada a A8: el mecanismo de captura de DA-16 es ahora, con esta DA, el mecanismo de produccion.
+
+**Lo que NO cambia:** el `products.json` de Shopify no se descarta - sigue siendo utilizable donde haya tienda real detectada (DA-7, DA-8), y para el calculo eventual de un A8 revisado. Simplemente deja de ser la fuente unica ni la que carga el schema completo.
+
+**Riesgo que se asume, dicho explicitamente:** scrapear el stock publico de Dropi sigue siendo, tecnicamente, un acceso no autorizado a datos de un tercero sin acuerdo explicito - el mismo riesgo de ToS que motivo DA-6 originalmente. Se decide asumirlo porque Dropdata (y, segun su propia landing page, Dropea y DropLatam) ya operan asi sin haber sido bloqueados de forma publica y documentada. No hay garantia de que eso siga siendo cierto. Ver A9.
+
+**Nueva pregunta abierta (A9):** que mitigaciones de riesgo de produccion hacen falta antes de depender de esto en serio - rotacion de IPs, limites de frecuencia de consulta, un plan B si Dropi bloquea el acceso, y si vale la pena replicar tambien Dropea/DropLatam para no depender de una sola fuente (la misma logica de diversificacion que ya motivaba DA-6). Ver "Decisiones abiertas".
+
+---
+
 ## Decisiones abiertas
 
 | # | Decision | Bloquea |
 |---|---|---|
-| A1 | ~~Fuente real de `ventas_estimadas`~~ **RESUELTA parcialmente** - ver abajo | - |
+| A1 | ~~Fuente real de `ventas_estimadas`~~ **RESUELTA (sesion 2)** - ver DA-17 | - |
 | A2 | Destino final del espia de anuncios (DA-5) | roadmap |
 | A3 | Que pasa al vencer un plan: degradacion o gracia (DA-10) | reglas de seguridad |
 | A4 | Como se descubre la lista inicial de tiendas colombianas | todo el pipeline |
 | A5 | Umbral de distancia de Hamming para el match de imagenes (DA-7) | calidad del producto maestro |
 | A6 | Nombre definitivo y dominio | nada, se puede diferir |
 | A7 | Segmento objetivo: principiantes, expertos o ambos? | precio, producto, mensaje, foso |
-| A8 | Cuanto tiempo separa la publicacion de un producto de su primera venta? | **la tesis entera** |
+| A8 | ~~Cuanto tiempo separa la publicacion de un producto de su primera venta?~~ **SUPERADA (sesion 2)** - ver DA-17 | - |
+| A9 | Mitigaciones de riesgo de produccion para depender de stock-diff de Dropi (ver DA-17) | produccion / ingesta |
 
-**A1 - resuelta parcialmente.** Sabemos como lo hace la competencia: stock-diff sobre el catalogo publico de Dropi (DA-15). El dato exacto de ventas NO es reportado por nadie - es inferido. Como DA-6 mantiene que no scrapeamos Dropi, `ventas_estimadas` no es un campo que vayamos a tener en el MVP. Queda fuera del schema hasta que se decida lo contrario.
+**A1 - resuelta (sesion 2).** Sabemos como lo hace la competencia: stock-diff sobre el catalogo publico de Dropi (DA-15), y con DA-17 se adopta la misma tecnica como fuente de produccion propia. `ventas_estimadas` SI entra al schema del MVP, pero como campo **inferido**, nunca como dato reportado - ver la regla de etiquetado honesto en `producto.md`.
 
-**A8 - la mas importante de todas.** DA-9 apuesta a que la senal de adopcion se dispara antes que la de stock-diff. Eso depende de cuanto tiempo pasa entre que un vendedor publica un producto y su primera venta. Si son dos dias, la ventaja no existe y el diferenciador se cae. Si son dos semanas, es el producto entero. Se mide en el spike de Fase 0 cruzando `published_at` de las tiendas contra la aparicion del producto en rankings.
+**A8 - superada, no resuelta (sesion 2).** DA-9 apostaba a que la senal de adopcion se dispara antes que el stock-diff. La pregunta dejo de ser el camino critico porque la ruta que la iba a responder (tiendas Shopify colombianas rastreables) no tiene poblacion suficiente en la practica (ver A4 y DA-17). Se documenta como superada para no perder el razonamiento, no como si se hubiera medido.
+
+**A9 - nueva (sesion 2).** Ver DA-17 para el detalle. Bloquea que el stock-diff de Dropi se use en serio en produccion sin haber pensado rotacion de IPs, limites de frecuencia, plan B si Dropi bloquea, y si conviene diversificar hacia Dropea/DropLatam.
 
 ---
 
@@ -338,6 +380,18 @@ C da 15-20 tiendas en media hora. Sirve para dos cosas antes de automatizar nada
 B queda de reserva si A se queda corta.
 
 Razon de fondo para preferir A sobre B: para medir A8 no hacen falta todas las tiendas del pais, solo las que publican productos nuevos con frecuencia. Una tienda que anuncia es una tienda que esta probando productos - exactamente la poblacion que genera la senal de adopcion.
+
+### Resultado empirico (sesion 2)
+
+Se probaron las tres rutas en paralelo, con resultado negativo en las tres para el proposito original (encontrar tiendas colombianas Shopify conectadas a Dropi, en volumen suficiente para medir A8):
+
+- **Opcion C (redes sociales/comunidades):** 5 dias de busqueda manual, cero tiendas encontradas. Los grupos de Facebook/comunidades solo ofrecen crear tiendas, no hay vendedores activos publicando ahi. TikTok devuelve telefonos de WhatsApp, no tiendas.
+- **Opcion B (DNS/listas de dominios):** se investigaron StoreCensus y StoreRadar como fuentes gratuitas del tamano del universo Shopify en Colombia. Los tres numeros obtenidos (65.625 y 40.791 de StoreCensus segun la pagina consultada, 9.082 de StoreRadar) son mutuamente inconsistentes y no deben citarse como dato duro - pero los tres coinciden en que la poblacion es de decenas de miles, lo que descarta que el problema sea falta de tiendas Shopify en el pais.
+- **Se ejecuto `spike_shopify.py`** contra una muestra de 20 dominios de la version gratuita de StoreRadar. Resultado: 0 de 20 confirmadas como conectadas a Dropi con el detector de DA-8 (verificado ademas en navegador real, con inspeccion de red, en los dos candidatos mas prometedores). Detalle en `spike_shopify.py` y `resultados_spike_shopify.csv` (no versionados en el repo, son artefactos de spike).
+
+**Diagnostico:** el problema no es de metodo de busqueda, es de poblacion. La mayoria del dropshipping colombiano no opera desde una tienda propia rastreable por DNS - opera por WhatsApp/Instagram/TikTok con pedido manual. Esto es consistente con estadisticas regionales: 72% de los consumidores LATAM han comprado por app de mensajeria (vs 38% Norteamerica, 45% Europa), y Colombia especifico ronda 73% de penetracion de WhatsApp Business. No es una particularidad colombiana corregible cambiando de pais - varios paises de la region muestran el patron igual o mas marcado.
+
+**Consecuencia:** A4 sigue abierta para el proposito de "encontrar tiendas para contactar" (DT-7), pero deja de ser la ruta para llegar a la senal de adopcion del producto. Ver DA-17.
 
 ---
 
