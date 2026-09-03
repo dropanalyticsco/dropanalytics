@@ -1,5 +1,7 @@
 # DropAnalytics CO - Arquitectura
 
+**PROYECTO CERRADO en sesion 2 (3 de septiembre de 2026) - ver DA-18.** Este documento queda como registro tecnico. Nada de lo de abajo se va a construir.
+
 Documento vivo. Las decisiones se numeran DA-### y no se borran: si una decision se revierte, se marca REVERTIDA con la DA que la reemplaza.
 
 Estado de implementacion: **ninguna DA implementada.** El repo no existe todavia. Todo lo de abajo es decision de diseno pre-codigo.
@@ -324,6 +326,28 @@ Confirma dos cosas a la vez: que el negocio de vender esta senal via correo/susc
 **Riesgo que se asume, dicho explicitamente:** scrapear el stock publico de Dropi sigue siendo, tecnicamente, un acceso no autorizado a datos de un tercero sin acuerdo explicito - el mismo riesgo de ToS que motivo DA-6 originalmente. Se decide asumirlo porque Dropdata (y, segun su propia landing page, Dropea y DropLatam) ya operan asi sin haber sido bloqueados de forma publica y documentada. No hay garantia de que eso siga siendo cierto. Ver A9.
 
 **Nueva pregunta abierta (A9):** que mitigaciones de riesgo de produccion hacen falta antes de depender de esto en serio - rotacion de IPs, limites de frecuencia de consulta, un plan B si Dropi bloquea el acceso, y si vale la pena replicar tambien Dropea/DropLatam para no depender de una sola fuente (la misma logica de diversificacion que ya motivaba DA-6). Ver "Decisiones abiertas".
+
+---
+
+## DA-18 - Cierre del proyecto
+
+**Decision:** se cierra DropAnalytics CO. No se construye ninguna version del producto - ni la original de DA-9 (adopcion via Shopify), ni la revisada de DA-17 (stock-diff de Dropi), ni un pivote reducido a la calculadora de importacion de DA-12.
+
+**Razon:** la investigacion competitiva de esta misma sesion encontro no uno sino dos competidores ya operando el mecanismo central del producto (DA-9: velocidad de adopcion, no ranking de mas vendidos) sobre datos de Dropi y plataformas equivalentes.
+
+1. **Dropdata** (DA-15): Radar de Aceleracion, stock-diff sobre Dropi + Dropea + DropLatam.
+2. **Dropkiller** (nuevo, sesion 2): mas grande, mas barato y con distribucion real. Catalogo de 1,4 millones de productos cruzando 8 fuentes tipo Dropi. Su propia extension de Chrome (inspeccionada con permiso del usuario, ver bitacora.md) confirma monitoreo sobre 16 dominios de Dropi por pais (CO, MX, CL, PE, EC, PA, GT, CR, SV, HN, NI, DO, BO, AR, ES, PY) mas Shiipy, Seventyblock y DropLatam - el ecosistema real es mucho mas grande de lo que se tenia documentado. Precio USD 18,99-24,99/mes, 20.000 usuarios en su extension, y un testimonio de "Luis Alberto Ramos, CEO de Dropi" entre sus resenas, que sugiere una relacion reconocida con la plataforma.
+
+Se evaluo reducir el alcance a lo unico que sobrevivio la comparacion contra ambos competidores: DA-12 (calculadora de importacion real, CIF + arancel por subpartida + DIAN), que ni Dropdata ni Dropkiller construyen. Se descarto tambien: sin canal de distribucion propio (DT-7, abierto desde la sesion 1 y nunca resuelto), ni siquiera un producto mas angosto tiene por donde llegar a un usuario real. Dropkiller ya tiene ese canal - marketing de creadores de e-commerce y, aparentemente, una relacion reconocida con Dropi mismo.
+
+**Lo que se descarta explicitamente por esta decision:**
+- Construir cualquier version de DA-9, por el mecanismo original o el de DA-17
+- Construir DA-12 como producto independiente
+- Cualquier trabajo de Fase 1 en adelante (Firestore, Firebase, PWA) - nunca se llego a ese punto
+
+**Lo que NO se descarta:** las decisiones DA-1 a DA-17 quedan intactas como documentacion. No fueron erroneas dado lo que se sabia en el momento en que se tomaron - la Fase 0 (spikes de datos) funciono exactamente como estaba disenada: encontrar por que un proyecto no es viable ANTES de escribir codigo de produccion, no despues. Ese era el resultado que se buscaba desde la sesion 1 al descartar "UI primero".
+
+**Nota para una futura idea:** si algun dia se retoma algo parecido, dos cosas cambiarian el orden del analisis: (a) tener un canal de distribucion identificado antes de evaluar la arquitectura de datos, no despues; y (b) revisar la extension de Chrome y la ficha de producto de los competidores grandes en la primera sesion, no en la segunda - hubiera ahorrado la mayor parte del trabajo de Fase 0.
 
 ---
 

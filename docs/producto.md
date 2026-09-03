@@ -1,5 +1,7 @@
 # DropAnalytics CO - Producto
 
+**PROYECTO CERRADO en sesion 2 (3 de septiembre de 2026).** Ver `arquitectura.md` DA-18 y `bitacora.md` para el porque. Este documento queda como registro de lo que se penso construir, no como plan vigente.
+
 Documento vivo. Estado de implementacion: **nada construido.** Pre-codigo.
 
 ---

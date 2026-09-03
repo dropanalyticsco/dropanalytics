@@ -41,6 +41,39 @@ Historial de sesiones. La entrada mas reciente arriba.
 - **Un cambio de arquitectura no invalida todo el trabajo previo.** DA-16 (la excepcion puntual) no se borro: se documenta como absorbida por DA-17, y el `spike_shopify.py` sigue siendo util para DA-7/DA-8 aunque ya no sea el mecanismo central de descubrimiento
 - **Evitar sesgo de supervivencia exige disenar la medicion antes de tener datos.** La correccion de seguir toda la cohorte de productos nuevos (no solo "ganadores" conocidos) para medir A8, aunque A8 termino superada antes de ejecutarse, es un patron reutilizable para cualquier medicion futura de este tipo
 
+### Continuacion (mismo dia): aparece Dropkiller, se cierra el proyecto
+
+Con DA-17 ya decidido, se reviso una pregunta suelta: si el nivel absoluto de stock de un proveedor en Dropi (mas de 1.000 unidades vs menos de 100) sirve como senal de tendencia. Se descarto: un numero estatico no distingue "proveedor apostando fuerte" de "producto estancado sin rotar", y cruza mal entre categorias con lotes de tamano muy distinto. Sin la dimension de tiempo (stock-diff, ya decidido en DA-17), el nivel absoluto no aporta nada nuevo.
+
+De ahi surgio la pregunta practica de como capturar el stock-diff en produccion. Se reviso el catalogo de Dropi con la cuenta del usuario (creada pero sin validar) y aparecio un hallazgo que afecta el riesgo de DA-17: Dropi bloquea el catalogo completo (precios y stock reales) detras de una validacion de cuenta tipo KYC de negocio. La vista sin validar solo muestra "Stock" / "Agotado" en texto, nunca el numero. El acceso "publico" al stock puede no ser tan publico como DA-17 asumio - queda anotado dentro de A9.
+
+El usuario aporto una pista nueva: **dropkiller.com**, un competidor bastante mas grande que Dropdata. La investigacion en vivo (paginas de producto, precios, comparativas, y la ficha de su extension en la Chrome Web Store) mostro:
+
+- Catalogo LATAM de mas de 1,4 millones de productos con "ventas, stock y precios reales", cruzando **8 fuentes tipo Dropi** (Dropi + DropLatam + 6 mas), no solo una
+- El mismo mensaje central que DA-9 perseguia - "que esta subiendo ahora, no que fue ganador hace tres meses", con medicion de saturacion por pais - ya construido y vendido
+- Precio USD 18,99-24,99/mes, muy por debajo de las herramientas internacionales contra las que ellos mismos se comparan (Minea, AdSpy, PiPiAds)
+- Un testimonio de "Luis Alberto Ramos, CEO de Dropi" entre sus resenas, que sugiere una relacion reconocida con la plataforma, no solo scraping externo
+- 20.000 usuarios instalados en su extension de Chrome, 4,6/5 en resenas - producto real, no experimento
+- Su calculadora de margen, revisada a fondo, sigue siendo 100% internacional (COGS + envio + publicidad): **el hueco de DA-12 (CIF, arancel por subpartida, DIAN) queda confirmado por segunda vez**
+
+Con permiso explicito del usuario, se descargo e inspecciono el `.crx` de la extension de Dropkiller (via un visor publico de extensiones, porque la red del entorno de Claude no alcanza el endpoint de descarga de Google, igual que paso antes con los dominios de Shopify). El `manifest.json` revelo:
+
+- El script que pinta ventas de Dropi corre sobre **16 dominios de Dropi por pais** (CO, MX, CL, PE, EC, PA, GT, CR, SV, HN, NI, DO, BO, AR, ES, PY) mas Shiipy (MX/CO), Seventyblock y DropLatam (BR) - el ecosistema de plataformas tipo Dropi en LATAM es mucho mas grande de lo que se tenia documentado
+- Permisos muy amplios (`cookies`, `<all_urls>`, `declarativeNetRequestWithHostAccess`) - superficie de privacidad agresiva para sus 20.000 usuarios, algo a evitar si algun dia se retoma este tipo de producto
+- El espionaje de anuncios de Meta/TikTok no llama ninguna API oficial: inyecta un script en la propia pagina de Facebook/TikTok para leer los anuncios que la pagina ya cargo - confirma en produccion la tecnica que ya se tenia identificada en A4/DA-5
+- El dato de Dropi se sirve desde un backend centralizado propio de Dropkiller (el content script solo pregunta por ID de producto), no en vivo desde la sesion de quien instalo la extension
+- No se encontro ningun endpoint sin autenticar: todo vuelve al dashboard de pago (`app.dropkiller.com`). Se establecio con el usuario la linea que no se iba a cruzar aunque fuera tecnicamente posible: leer como lo hacen es analisis competitivo legitimo; consumir su backend pagado sin ser cliente no lo es
+
+**Decision final: se cierra el proyecto (DA-18 en `arquitectura.md`).** Razonamiento: no es un competidor, son dos - Dropdata y Dropkiller - ya resolviendo la senal central (DA-9) mejor, mas barato y con distribucion real. El unico diferenciador que sobrevivio dos rondas de escrutinio (DA-12) se evaluo como pivote independiente y se descarto igual: sin canal de distribucion (DT-7, abierto desde la sesion 1), ni siquiera un producto mas angosto tiene por donde llegar a un usuario real.
+
+### Aprendizajes del cierre
+
+- **Revisar competidores grandes es mas barato que meses de spikes propios.** Leer la ficha de Chrome Web Store e inspeccionar la extension de un competidor dio en una tarde mas certeza sobre el mercado que semanas de spikes tecnicos propios
+- **Un hueco de producto confirmado dos veces (DA-12) sigue sin ser un negocio si falta canal de distribucion.** DT-7 se anoto desde la sesion 1 como riesgo abierto; termino siendo, en retrospectiva, mas decisivo que cualquier feature
+- **Reconocer cuando una arquitectura entera deja de tener sentido, no solo una decision suelta.** DA-17 revirtio DA-6 unas horas antes en esta misma sesion; poco despues, evidencia nueva (Dropkiller) hizo que hasta esa version revisada dejara de sostenerse. La disciplina de nunca borrar decisiones (DA-### con REVERTIDA en vez de eliminadas) permitio ver ese cambio de rumbo completo sin perder el hilo de por que se tomo cada una
+- **Leer codigo de cliente (extension, pagina publica) es analisis competitivo legitimo; consumir el backend pagado de otro sin ser cliente no lo es.** La linea se mantuvo clara incluso cuando la curiosidad tecnica pedia cruzarla
+- **Cerrar un proyecto con la misma disciplina de documentacion que abrirlo tiene valor.** Las decisiones DA-1 a DA-17 quedan intactas como aprendizaje tecnico reusable, aunque el producto no se construya
+
 ---
 
 ## Sesion 1 - 8 de agosto de 2026
